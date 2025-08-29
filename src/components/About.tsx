@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useRef } from 'react';
+import Image from 'next/image';
 
 export default function About() {
   const { theme } = useTheme();
@@ -41,10 +42,15 @@ export default function About() {
         {/* Section Header */}
         <motion.div 
           className="text-center mb-20"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
+          initial={{ opacity: 0, y: 50, rotateX: -10 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+          transition={{ 
+            duration: 1.2, 
+            type: "spring", 
+            stiffness: 80, 
+            damping: 20 
+          }}
+          viewport={{ once: true, amount: 0.3 }}
         >
           <motion.div 
             className={`inline-flex items-center px-6 py-3 rounded-full text-sm font-medium mb-6 transition-colors duration-500 ${
@@ -52,10 +58,21 @@ export default function About() {
                 ? 'bg-purple-900/30 text-purple-300'
                 : 'bg-purple-100 text-purple-700'
             }`}
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
+            initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
+            whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ 
+              duration: 0.8, 
+              delay: 0.1,
+              type: "spring", 
+              stiffness: 120, 
+              damping: 15 
+            }}
             viewport={{ once: true }}
+            whileHover={{ 
+              scale: 1.05, 
+              rotate: 2,
+              transition: { duration: 0.2 }
+            }}
           >
             👋 About Me
           </motion.div>
@@ -70,13 +87,30 @@ export default function About() {
           </h2>
         </motion.div>
 
-        <div className="flex flex-col lg:flex-row items-center justify-center gap-20 lg:gap-24 relative z-10">
+        <motion.div 
+          className="flex flex-col lg:flex-row items-center justify-center gap-20 lg:gap-24 relative z-10"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          viewport={{ once: true }}
+        >
           <motion.div 
             className="flex justify-center lg:flex-1"
-            initial={{ opacity: 0, x: -100, scale: 0.8 }}
-            animate={isInView ? { opacity: 1, x: 0, scale: 1 } : {}}
-            transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
+            initial={{ opacity: 0, x: -120, scale: 0.6, rotateY: -20 }}
+            animate={isInView ? { opacity: 1, x: 0, scale: 1, rotateY: 0 } : {}}
+            transition={{ 
+              duration: 1.4, 
+              delay: 0.2, 
+              type: "spring",
+              stiffness: 80,
+              damping: 20
+            }}
             style={{ y: imageY }}
+            whileHover={{ 
+              scale: 1.02,
+              rotateY: -2,
+              transition: { duration: 0.3 }
+            }}
           >
             <div className="relative w-80 h-80 sm:w-96 sm:h-96 lg:w-[28rem] lg:h-[28rem]">
               <div className="absolute inset-0 bg-gradient-to-br from-purple-400 to-pink-400 rounded-3xl blur-2xl opacity-20"></div>
@@ -89,10 +123,11 @@ export default function About() {
                 whileHover={{ scale: 1.02, rotate: 1 }}
                 transition={{ duration: 0.4 }}
               >
-                <img 
+                <Image 
                   src="/Picture.png" 
                   alt="Ihtisham Ali" 
-                  className="w-full h-full object-cover rounded-3xl"
+                  fill
+                  className="object-cover rounded-3xl"
                   style={{ objectPosition: 'center -3rem' }}
                 />
               </motion.div>
@@ -144,7 +179,7 @@ export default function About() {
                 ))}
               </div>
           </motion.div>
-        </div>
+        </motion.div>
       </div>
     </motion.section>
   );
