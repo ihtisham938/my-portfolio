@@ -1701,50 +1701,26 @@ export default function Portfolio() {
             <p className="text-[#475569] text-sm mb-12">Click any node to explore that skill category.</p>
           </div>
 
-          {/* side-by-side: canvas LEFT · pills RIGHT */}
-          <div className="flex flex-col lg:flex-row gap-8 items-start">
-
-            {/* LEFT — neural canvas + click tooltip */}
-            <div className="flex-none w-full lg:w-[480px]">
-              <div className="reveal glass rounded-2xl" style={{ height:420, border:'1px solid #292524', position:'relative', '--i':1 }}>
-                <NeuralCanvas activeNode={skillNode} onNodeClick={setSkillNode}/>
+          {/* neural canvas — full width */}
+          <div className="reveal" style={{ '--i':1 }}>
+            <div className="glass rounded-2xl" style={{ height:420, border:'1px solid #292524', position:'relative' }}>
+              <NeuralCanvas activeNode={skillNode} onNodeClick={setSkillNode}/>
+            </div>
+            {nodeData && (
+              <div
+                className="mt-4 glass rounded-2xl p-5 text-center"
+                style={{ border:`1px solid ${nodeData.color}33`, boxShadow:`0 0 28px ${nodeData.color}12`, animation:'fiu .3s ease' }}
+              >
+                <h3 className="f-space font-semibold mb-3" style={{ color:nodeData.color }}>{nodeData.label}</h3>
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {nodeData.skills.map(s=>(
+                    <span key={s} className="spill px-3 py-1 rounded-full text-sm f-mono"
+                      style={{ background:nodeData.color+'1e', color:nodeData.color, border:`1px solid ${nodeData.color}33` }}
+                    >{s}</span>
+                  ))}
+                </div>
               </div>
-              {nodeData && (
-                <div
-                  className="mt-4 glass rounded-2xl p-5 text-center"
-                  style={{ border:`1px solid ${nodeData.color}33`, boxShadow:`0 0 28px ${nodeData.color}12`, animation:'fiu .3s ease' }}
-                >
-                  <h3 className="f-space font-semibold mb-3" style={{ color:nodeData.color }}>{nodeData.label}</h3>
-                  <div className="flex flex-wrap gap-2 justify-center">
-                    {nodeData.skills.map(s=>(
-                      <span key={s} className="spill px-3 py-1 rounded-full text-sm f-mono"
-                        style={{ background:nodeData.color+'1e', color:nodeData.color, border:`1px solid ${nodeData.color}33` }}
-                      >{s}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* RIGHT — skill pills */}
-            <div className="flex-1 space-y-4 reveal" style={{ '--i':2 }}>
-              {Object.entries(PILLS).map(([cat,{c,bg,items}])=>(
-                <div key={cat}>
-                  <span className="f-mono text-xs block mb-2" style={{ color:c }}>{cat}</span>
-                  <div className="flex flex-wrap gap-2">
-                    {items.map(it=>(
-                      <span
-                        key={it} className="spill px-3 py-1.5 rounded-full text-xs f-mono"
-                        style={{ background:bg, color:c, border:`1px solid ${c}2a` }}
-                        onMouseEnter={e=>e.target.style.boxShadow=`0 0 14px ${c}55`}
-                        onMouseLeave={e=>e.target.style.boxShadow='none'}
-                      >{it}</span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
+            )}
           </div>
 
           {/* ── Quick Scan ── */}
