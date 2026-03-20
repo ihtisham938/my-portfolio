@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx --no-install vite build --mode development)",
+      "WebFetch(domain:reactbits.dev)",
+      "WebFetch(domain:www.reactbits.dev)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:api.github.com)",
+      "WebFetch(domain:deepwiki.com)",
+      "WebFetch(domain:medium.com)",
+      "mcp__context7__resolve-library-id",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(npm install:*)",
+      "Bash(npx vite:*)",
+      "Bash(node -e \"const fs=require\\(''fs''\\);const lines=fs.readFileSync\\(''Portfolio.jsx'',''utf8''\\).split\\(''\\\\n''\\);for\\(let i=685;i<=700;i++\\)console.log\\(i+1,JSON.stringify\\(lines[i]\\)\\);\")"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\IhtishamAli\\Downloads"
+    ]
+  }
+}
