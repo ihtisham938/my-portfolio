@@ -9,7 +9,7 @@ import {
 } from 'motion/react';
 
 // ─── CONFIG ─────────────────────────────────────────────────────────────────
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;   // Get free key → aistudio.google.com
+const API_KEY = import.meta.env.GEMINI_API_KEY;   // Get free key → aistudio.google.com
 const MODEL   = 'gemini-2.5-flash';
 
 // ─── RATE LIMITING (localStorage, 24-hour rolling window) ───────────────────
