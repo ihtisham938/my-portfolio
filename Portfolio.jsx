@@ -7,12 +7,15 @@ import {
   motion, useScroll, useSpring, useTransform,
   useMotionValue, useVelocity, useAnimationFrame,
 } from 'motion/react';
+import { DIAGRAMS } from './src/diagrams.jsx';
 
 // ─── CONFIG ─────────────────────────────────────────────────────────────────
-const API_KEY = import.meta.env.GEMINI_API_KEY;   // Get free key → aistudio.google.com
-const MODEL   = 'gemini-2.5-flash';
+// No API key here by design — all model calls go through /api/gemini, which
+// holds the key server-side and enforces the real rate limit. See api/gemini.js.
 
 // ─── RATE LIMITING (localStorage, 24-hour rolling window) ───────────────────
+// Client-side courtesy counter only — it drives the "N uses left" badge and
+// avoids pointless round-trips. The enforced limit lives on the server.
 const TOOL_MAX = 10;  // per AI tool
 const CHAT_MAX = 10;  // chatbot messages
 const CONTACT_MAX = 3;
@@ -175,118 +178,133 @@ body {
 /* ── Skill pill ── */
 .spill { cursor:default; transition:transform .2s, box-shadow .2s, filter .2s; }
 .spill:hover { transform:scale(1.1); filter:brightness(1.3) drop-shadow(0 0 8px currentColor); }
+
+/* ── Keyboard focus: the custom cursor hides the pointer, so focus must be loud ── */
+:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Reduced motion: kill the ambient animation, keep the layout ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal, .zoom-in { opacity:1 !important; transform:none !important; }
+  .line-grow { transform:scaleX(1) !important; }
+  .cur-dot, .cur-ring { display:none !important; }
+  body { cursor:auto !important; }
+}
 `;
 
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 const NAV = ['About','Skills','Education','Projects','AI Lab','Contact'];
 
+// Client work for a South African hotel group — code is owned by the client, so
+// these describe architecture and scope only. No proprietary detail, no client name.
 const PROJECTS = [
   {
-    id:1, icon:'🏨', name:'Malcolm — Hotel Platform', featured:true,
-    desc:'Full-stack platform for a leading South African hotel chain built with .NET Core and React. Streamlined guest experience, automated internal workflows, and improved operational efficiency end-to-end.',
-    tech:['.NET Core','React','MySQL','REST APIs','Entity Framework'],
-    metrics:'Production at major South African hotel chain · 100+ staff on system daily · End-to-end guest ops automated',
+    id:1, icon:'💳', name:'Payment Platform', featured:true,
+    tag:'Payments · Highest-stakes system I own',
+    desc:'Hosted card-payment pages for guests plus a finance/admin portal for reconciliation and reporting. Four gateways behind one internal payment abstraction, so adding a fifth is a client implementation rather than a rewrite. Virtual-card processing, transaction audit trail, and background jobs that retry and expire orphaned payments instead of leaving money in limbo.',
+    tech:['.NET Core','React','Hangfire','Azure AD','SQL Server'],
+    metrics:'4 payment gateways (PayU · Ozow · PayFlex · Turnstay) · VCC processing · Reconciliation + retry/expiry jobs',
     githubUrl:'', liveUrl:'',
   },
   {
-    id:2, icon:'🛎️', name:'Joffrey — Guest Experience App', featured:true,
-    desc:'React web application tailored for the hospitality industry. Focused on real-time guest interactions, responsive UI, and smooth API integrations to enhance customer engagement and hotel service delivery.',
-    tech:['React','TypeScript','REST APIs','SignalR','MySQL'],
-    metrics:'Real-time guest interactions · Sub-second SignalR updates · Responsive across all devices',
+    id:2, icon:'🔄', name:'PMS Migration Platform', featured:true,
+    tag:'Architecture · Legacy → modern rebuild, in flight',
+    desc:'Leading a ground-up rebuild that moves the hotel group off a legacy PMS vendor\'s SOAP + file-drop integration onto a modern REST API. The system it replaces had grown to ~49 projects and a Hangfire job per concern; the new one is a clean-architecture .NET 10 platform where a feature is a vertical slice and an integration is a folder — designed for ~100 integrations without the project sprawl. Event-driven on Azure Service Bus with deterministic message dedup and per-entity ordering, so a slow third party can never sit inside another integration\'s request path.',
+    tech:['.NET 10','Azure Functions','Service Bus','EF Core','MediatR'],
+    metrics:'Replaces a ~49-project legacy solution · SOAP/polling → REST/event-driven · Multi-tenant, per-property credentials',
     githubUrl:'', liveUrl:'',
   },
   {
-    id:3, icon:'💳', name:'Payment-Lander', featured:true,
-    desc:'Secure web payment platform supporting PayU, Ozow, Float, and Payflex. Includes a full admin portal for real-time transaction monitoring, management, and reporting dashboards.',
-    tech:['.NET Core','React','PayU','Payflex','Ozow'],
-    metrics:'4 payment gateways integrated · Full admin dashboard · Transparent transaction audit trail',
+    id:3, icon:'🎙️', name:'AI Call Analytics Pipeline', featured:true,
+    tag:'Applied AI · Speech → insight, in production',
+    desc:'Production pipeline that turns call-centre audio into structured operational insight: ingest, transcribe, analyse for topics and intent, categorise, store. Split across five Azure Functions so each stage scales and fails independently. Before committing, I built a separate test harness to benchmark Azure Cognitive Services Speech against Whisper on real call audio rather than picking a model off a blog post.',
+    tech:['Azure Cognitive Services','Azure Functions','Whisper','.NET 8','Blob Storage'],
+    metrics:'5-stage function pipeline · Model choice benchmarked, not assumed · Transcription → topic/intent analysis → categorised storage',
     githubUrl:'', liveUrl:'',
   },
   {
-    id:4, icon:'🤖', name:'AI Automation Platform', featured:false,
-    desc:'LLM-powered automation engine orchestrating multi-step workflows with payment gateways and messaging APIs using AI reasoning and decision-making.',
-    tech:['.NET','Python','Claude API','Payment APIs','WhatsApp API'],
-    metrics:'Automates 15+ workflow types · Reduced manual ops by ~70% · Multi-platform API orchestration',
-    githubUrl:'https://github.com/ihtisham938', liveUrl:'',
+    id:4, icon:'🔗', name:'PMS ↔ CRM Middleware', featured:false,
+    tag:'Integration · The largest system I\'ve worked in',
+    desc:'Middleware bridging property-management and CRM data across the group\'s properties — guest profiles, companies, revenue, invoicing — plus the internal web console staff use to work with it. Long-lived, heavily-iterated codebase; most of my instinct for integration design came from maintaining this one.',
+    tech:['.NET','Next.js','Redux','Azure MSAL','SQL Server'],
+    metrics:'Multi-property data bridging · Profiles · revenue · invoicing · Internal ops console',
+    githubUrl:'', liveUrl:'',
   },
   {
-    id:5, icon:'🎓', name:'Intern Training Program', featured:false,
-    desc:'Designed and led a structured technical onboarding and mentorship program at Meraki-IT Solution, upskilling new engineers to independently handle production projects.',
-    tech:['Leadership','Mentorship','Agile','Code Review','Git'],
-    metrics:'Doubled team size within a year · Halved engineer onboarding time · 100% independent project delivery by graduates',
+    id:5, icon:'🧩', name:'Staff Chrome Extension', featured:false,
+    tag:'Browser platform · V1 shipped, V2 in progress',
+    desc:'Manifest V3 extension that front-desk staff run on top of the PMS web UI: guest document capture, ID scanning, e-signature, and live kiosk sync over SignalR so a guest finishing capture at a kiosk updates the staff panel instantly. Currently rebuilding it as a typed React side panel — the V1 grew organically into a jQuery content script plus a separate React app, and the rewrite collapses that into one strict-TypeScript codebase.',
+    tech:['Chrome MV3','React','TypeScript','SignalR','WXT'],
+    metrics:'Runs on top of a third-party PMS UI · Real-time kiosk ↔ staff sync · V2: full TS rewrite, side-panel architecture',
+    githubUrl:'', liveUrl:'',
+  },
+  {
+    id:6, icon:'🔔', name:'Real-Time Order Alerts', featured:false,
+    tag:'Real-time · Full stack, three moving parts',
+    desc:'End-to-end alerting for online food & beverage orders: a WordPress/WooCommerce webhook plugin feeds an Express + PostgreSQL backend, which pushes to a Next.js dashboard over Socket.io. Acknowledgement and dedupe logic built in — the failure mode that matters here is a missed order, not a duplicated notification.',
+    tech:['Node/Express','PostgreSQL','Socket.io','Next.js','WooCommerce'],
+    metrics:'Webhook → queue → live push · Ack + dedupe semantics · Three deployables, one flow',
+    githubUrl:'', liveUrl:'',
+  },
+  {
+    id:7, icon:'⭐', name:'Guest Review Automation', featured:false,
+    tag:'Automation · Closes an ops loop',
+    desc:'Pulls guest satisfaction responses from a third-party review platform, auto-generates tickets for low-satisfaction feedback, and notifies the right people by email. Turns a report nobody reads into work that actually lands in someone\'s queue.',
+    tech:['.NET','EF Core','Mailgun','REST APIs','Clean Architecture'],
+    metrics:'Third-party review API ingest · Auto-ticketing on low scores · Email notification pipeline',
     githubUrl:'', liveUrl:'',
   },
 ];
 
 const NODES = [
-  { id:'frontend', label:'Frontend', color:'#f59e0b', x:.5,  y:.12, skills:['React','Next.js','JavaScript','HTML/CSS','Chrome Extensions'] },
-  { id:'backend',  label:'Backend',  color:'#e2e8f0', x:.88, y:.45, skills:['.NET (C#)','REST APIs','Node.js','SignalR'] },
-  { id:'ai',       label:'AI/ML',    color:'#ef4444', x:.72, y:.9,  skills:['LLM Integration','AI Automation','Prompt Engineering','Claude API'] },
-  { id:'database', label:'Database', color:'#3b82f6', x:.28, y:.9,  skills:['MySQL','SQL Server','Query Optimization'] },
-  { id:'devops',   label:'DevOps',   color:'#22c55e', x:.12, y:.45, skills:['Git','Docker','CI/CD','Azure'] },
+  { id:'frontend', label:'Frontend', color:'#f59e0b', x:.5,  y:.12, skills:['React','Next.js','TypeScript','Tailwind','Chrome MV3'] },
+  { id:'backend',  label:'Backend',  color:'#e2e8f0', x:.88, y:.45, skills:['.NET (C#)','Clean Architecture','REST APIs','Node.js','SignalR'] },
+  { id:'ai',       label:'AI/ML',    color:'#ef4444', x:.72, y:.9,  skills:['Azure Cognitive Services','Speech-to-Text','LLM Integration','RAG','Prompt Engineering'] },
+  { id:'data',     label:'Data',     color:'#3b82f6', x:.28, y:.9,  skills:['SQL Server','MySQL','PostgreSQL','EF Core','Query Optimization'] },
+  { id:'cloud',    label:'Cloud',    color:'#22c55e', x:.12, y:.45, skills:['Azure Functions','Service Bus','Blob Storage','Azure DevOps','CI/CD'] },
 ];
 
 const EDGES = [[0,1],[1,2],[2,3],[3,4],[4,0],[0,2],[0,3],[1,4],[1,3]];
 
 const PILLS = {
-  Frontend : { c:'#f59e0b', bg:'#f59e0b1a', items:['React','Next.js','JavaScript','TypeScript','HTML/CSS','Tailwind CSS','Figma','UI/UX'] },
-  Backend  : { c:'#e2e8f0', bg:'#e2e8f01a', items:['.NET (C#)','.NET Core','REST APIs','Node.js','SignalR','LINQ','Entity Framework','IIS'] },
-  'AI/ML'  : { c:'#ef4444', bg:'#ef44441a', items:['LLM Integration','AI Automation','Prompt Engineering','Claude API','OCR APIs'] },
-  DevOps   : { c:'#22c55e', bg:'#22c55e1a', items:['Git','Azure DevOps','CI/CD','Docker','Jira','UML'] },
-  Database : { c:'#3b82f6', bg:'#3b82f61a', items:['MySQL','SQL Server','Query Optimization','Entity Framework'] },
-  'Quality & Process' : { c:'#f59e0b', bg:'#f59e0b1a', items:['xUnit','Jest','Code Review','Agile / Scrum','Git Flow','Postman','Swagger','REST Testing'] },
+  Frontend : { c:'#f59e0b', bg:'#f59e0b1a', items:['React','Next.js','TypeScript','JavaScript','Tailwind CSS','Redux','Chrome MV3','Figma'] },
+  Backend  : { c:'#e2e8f0', bg:'#e2e8f01a', items:['.NET (C#)','.NET Core','Clean Architecture','REST APIs','MediatR','Node.js','Express','LINQ'] },
+  'Integration & Real-Time' : { c:'#a855f7', bg:'#a855f71a', items:['Payment Gateways','Azure Service Bus','SignalR','Socket.io','Webhooks','SOAP / XML','Hangfire','Idempotency'] },
+  'AI/ML'  : { c:'#ef4444', bg:'#ef44441a', items:['Azure Cognitive Services','Speech-to-Text','Whisper','LLM Integration','RAG','Prompt Engineering','OCR APIs'] },
+  Cloud    : { c:'#22c55e', bg:'#22c55e1a', items:['Azure Functions','Blob Storage','App Service','Azure DevOps','CI/CD','Docker','Application Insights'] },
+  Data     : { c:'#3b82f6', bg:'#3b82f61a', items:['SQL Server','MySQL','PostgreSQL','Entity Framework','Query Optimization'] },
+  'Quality & Process' : { c:'#f59e0b', bg:'#f59e0b1a', items:['xUnit','Jest','Code Review','Agile / Scrum','Git Flow','Postman','Swagger'] },
 };
 
-const CORE_SKILLS = new Set(['React', 'Next.js', '.NET (C#)', 'MySQL', 'TypeScript', 'Python', 'JavaScript']);
-
-const BOT_SYS = `You are an AI assistant representing Ihtisham Ali, a software engineer at Meraki-IT Solution with 3+ years of experience in hospitality tech. Answer questions about his background, skills, projects, and availability. Be helpful, professional, and slightly personable. Keep answers to 2-4 sentences unless detail is truly needed.
-
-About Ihtisham:
-- Full-stack engineer at Meraki-IT Solution (3+ yrs), hospitality domain
-- Skills: React, Next.js, .NET (C#), MySQL, JavaScript, AI Automations, REST APIs, Docker, Git, Chrome Extensions, Payment Integrations, WhatsApp/SMS APIs
-- Projects: Digital Guest Registration (ID scan + OCR + WhatsApp/SMS/Email), Hospitality PMS, Loyalty Program Platform, Chrome Extension Suite, AI Automation Platform
-- Available for full-time roles and freelance
-- Email: ihtisham938@gmail.com
-- GitHub: https://github.com/ihtisham938
-- LinkedIn: https://www.linkedin.com/in/ihtisham-ali-29b1101b5/
-
-If unsure about something, suggest emailing ihtisham938@gmail.com directly.`;
+const CORE_SKILLS = new Set(['React','Next.js','TypeScript','.NET (C#)','.NET Core','Azure Functions','Payment Gateways','SQL Server']);
 
 // ─── API HELPER ──────────────────────────────────────────────────────────────
-// Gemini uses role:"model" for assistant turns
-function toGeminiHistory(messages) {
-  return messages
-    .filter(m => !m.local)
-    .map(m => ({
-      role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.content }],
-    }));
-}
-
-async function callClaude(system, messages) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
-  const body = {
-    system_instruction: { parts: [{ text: system }] },
-    contents: Array.isArray(messages) && messages[0]?.role
-      ? toGeminiHistory(messages)
-      : messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-    generationConfig: { maxOutputTokens: 1024 },
-  };
-  const res = await fetch(url, {
+// System prompts live on the server (api/gemini.js) and are selected by `mode`,
+// so this endpoint can't be used as a free general-purpose LLM proxy.
+async function callAI(mode, messages) {
+  const res = await fetch('/api/gemini', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': API_KEY,
-    },
-    body: JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mode,
+      messages: messages
+        .filter(m => !m.local)
+        .map(m => ({ role: m.role, content: m.content })),
+    }),
   });
-  if (!res.ok) {
-    const e = await res.json().catch(() => ({}));
-    throw new Error(e?.error?.message || 'API error');
-  }
-  const d = await res.json();
-  return d.candidates[0].content.parts[0].text;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error || 'The AI service is unavailable right now.');
+  return data.text;
 }
 
 // ─── TILT CARD ───────────────────────────────────────────────────────────────
@@ -614,6 +632,9 @@ function StatsZoomSection() {
 // The outer wrapper is 500vh so scroll drives the whole reveal at your pace.
 function ProjectsZoomSection({ projects, askAbout, showAll, setShowAll }) {
   const shownCards = showAll ? projects : projects.filter(p => p.featured);
+  const [openDiagram, setOpenDiagram] = useState(null);
+  const active = openDiagram != null ? DIAGRAMS[openDiagram] : null;
+  const activeProject = projects.find(p => p.id === openDiagram);
 
   return (
     <div style={{ background:'#0c0b09' }}>
@@ -635,7 +656,10 @@ function ProjectsZoomSection({ projects, askAbout, showAll, setShowAll }) {
                   <div className="shrink-0 rounded-xl flex items-center justify-center" style={{ width:44,height:44,background:'rgba(245,158,11,0.07)',border:'1px solid rgba(245,158,11,0.12)' }}>
                     <span style={{ fontSize:20, lineHeight:1 }}>{proj.icon}</span>
                   </div>
-                  <h3 className="f-space font-semibold text-white text-[.95rem] leading-snug">{proj.name}</h3>
+                  <div className="min-w-0">
+                    <h3 className="f-space font-semibold text-white text-[.95rem] leading-snug">{proj.name}</h3>
+                    {proj.tag && <p className="f-mono text-[9.5px] mt-1 leading-snug" style={{ color:'#a16207' }}>{proj.tag}</p>}
+                  </div>
                 </div>
                 <p className="text-[#64748b] text-sm leading-relaxed">{proj.desc}</p>
                 {proj.metrics && (
@@ -679,19 +703,65 @@ function ProjectsZoomSection({ projects, askAbout, showAll, setShowAll }) {
                       ><ExternalLink size={11}/> Live Demo</a>
                     )}
                   </div>
-                  <button
-                    onClick={() => askAbout(proj.name)}
-                    className="text-xs f-mono px-3 py-1.5 rounded-lg transition-all duration-200"
-                    style={{ background:'#f59e0b12',color:'#f59e0b',border:'1px solid #f59e0b2e' }}
-                    onMouseEnter={e=>{ e.target.style.background='#f59e0b22'; e.target.style.boxShadow='0 0 18px #f59e0b2e'; }}
-                    onMouseLeave={e=>{ e.target.style.background='#f59e0b12'; e.target.style.boxShadow='none'; }}
-                  >Ask AI →</button>
+                  <div className="flex items-center gap-2">
+                    {DIAGRAMS[proj.id] && (
+                      <button
+                        onClick={() => setOpenDiagram(openDiagram === proj.id ? null : proj.id)}
+                        className="text-xs f-mono px-3 py-1.5 rounded-lg transition-all duration-200"
+                        style={{
+                          background: openDiagram === proj.id ? '#e2e8f01a' : '#ffffff08',
+                          color: openDiagram === proj.id ? '#f1f5f9' : '#78716c',
+                          border: `1px solid ${openDiagram === proj.id ? '#57534e' : '#292524'}`,
+                        }}
+                        onMouseEnter={e=>{ e.currentTarget.style.color='#f1f5f9'; e.currentTarget.style.borderColor='#57534e'; }}
+                        onMouseLeave={e=>{
+                          e.currentTarget.style.color = openDiagram === proj.id ? '#f1f5f9' : '#78716c';
+                          e.currentTarget.style.borderColor = openDiagram === proj.id ? '#57534e' : '#292524';
+                        }}
+                      >{openDiagram === proj.id ? 'Hide ↑' : 'Architecture ↓'}</button>
+                    )}
+                    <button
+                      onClick={() => askAbout(proj.name)}
+                      className="text-xs f-mono px-3 py-1.5 rounded-lg transition-all duration-200"
+                      style={{ background:'#f59e0b12',color:'#f59e0b',border:'1px solid #f59e0b2e' }}
+                      onMouseEnter={e=>{ e.target.style.background='#f59e0b22'; e.target.style.boxShadow='0 0 18px #f59e0b2e'; }}
+                      onMouseLeave={e=>{ e.target.style.background='#f59e0b12'; e.target.style.boxShadow='none'; }}
+                    >Ask AI →</button>
+                  </div>
                 </div>
               </TiltCard>
               </SpotlightCard>
             </div>
           ))}
         </div>
+
+        {/* Architecture panel — expands under the grid for the selected project */}
+        {active && (
+          <div
+            className="glass rounded-2xl p-6 mt-6"
+            style={{ border:'1px solid #292524', animation:'fiu .3s ease' }}
+          >
+            <div className="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <h3 className="f-space font-semibold text-white text-[.95rem]">
+                  {activeProject?.name} — architecture
+                </h3>
+                <p className="text-[#57534e] text-xs mt-1 max-w-2xl leading-relaxed">{active.caption}</p>
+              </div>
+              <button
+                onClick={() => setOpenDiagram(null)}
+                className="shrink-0 text-[#57534e] transition-colors duration-200"
+                aria-label="Close diagram"
+                onMouseEnter={e=>e.currentTarget.style.color='#f1f5f9'}
+                onMouseLeave={e=>e.currentTarget.style.color='#57534e'}
+              ><X size={16}/></button>
+            </div>
+            <active.Component/>
+            <p className="f-mono text-[9.5px] text-[#44403c] mt-4 leading-relaxed">
+              Shapes and roles only — client systems, interfaces and data are not represented.
+            </p>
+          </div>
+        )}
 
         {/* Show-more */}
         {!showAll && (
@@ -702,7 +772,7 @@ function ProjectsZoomSection({ projects, askAbout, showAll, setShowAll }) {
                 style={{ border:'1px solid #292524',color:'#475569' }}
                 onMouseEnter={e=>{ e.target.style.borderColor='#f59e0b'; e.target.style.color='#f59e0b'; }}
                 onMouseLeave={e=>{ e.target.style.borderColor='#292524'; e.target.style.color='#475569'; }}
-              >Show 2 more projects ↓</button>
+              >Show {projects.length - projects.filter(p => p.featured).length} more projects ↓</button>
             </div>
           )}
       </div>
@@ -773,7 +843,7 @@ function UsageBadge({ rlKey, max }) {
 }
 
 // ─── AI TOOL CARD ────────────────────────────────────────────────────────────
-function AICard({ icon, title, desc, multi=true, ph, btn, sys, limitKey }) {
+function AICard({ icon, title, desc, multi=true, ph, btn, mode, limitKey }) {
   const [inp, setInp] = useState('');
   const [out, setOut] = useState('');
   const [load, setLoad] = useState(false);
@@ -788,10 +858,10 @@ function AICard({ icon, title, desc, multi=true, ph, btn, sys, limitKey }) {
     if (fresh.count >= TOOL_MAX) { setRlData(fresh); return; }
     setLoad(true); setErr(''); setOut('');
     try {
-      setOut(await callClaude(sys, [{ role:'user', content:inp }]));
+      setOut(await callAI(mode, [{ role:'user', content:inp }]));
       setRlData(_rlBump(limitKey));
     } catch(e) {
-      setErr('Something went wrong — please check your API key and try again.');
+      setErr(e.message || 'Something went wrong — please try again.');
     } finally { setLoad(false); }
   };
 
@@ -856,9 +926,9 @@ function AICard({ icon, title, desc, multi=true, ph, btn, sys, limitKey }) {
 
       {out && (
         <div
-          className="rounded-xl p-4 text-xs f-mono text-[#d1fae5] overflow-y-auto leading-relaxed"
+          className="rounded-xl p-4 text-xs f-mono text-[#e7e5e4] overflow-y-auto leading-relaxed"
           style={{
-            background:'#040910', border:'1px solid #0f2010',
+            background:'#0a0908', border:'1px solid #292524',
             boxShadow:'inset 0 0 28px #f59e0b09',
             maxHeight:200, whiteSpace:'pre-wrap',
             animation:'fi .4s ease',
@@ -909,12 +979,11 @@ function Chatbot({ open, onClose, preload, onConsumed }) {
     setMsgs(next);
     setLoad(true);
     try {
-      const hist = next.filter(m=>!m.local).map(m=>({ role:m.role, content:m.content }));
-      const reply = await callClaude(BOT_SYS, hist);
+      const reply = await callAI('chat', next);
       setMsgs([...next, { role:'assistant', content:reply }]);
       setChatRl(_rlBump('chatbot'));
-    } catch {
-      setMsgs([...next, { role:'assistant', content:"Having trouble connecting. Please email ihtisham938@gmail.com directly." }]);
+    } catch (e) {
+      setMsgs([...next, { role:'assistant', content: e.message || "Having trouble connecting. Please email ihtisham938@gmail.com directly." }]);
     } finally { setLoad(false); }
   };
 
@@ -959,7 +1028,7 @@ function Chatbot({ open, onClose, preload, onConsumed }) {
             <div
               className="max-w-[86%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed"
               style={m.role==='user'
-                ? { background:'linear-gradient(135deg,#f59e0b,#d97706)', color:'#061510', fontWeight:500 }
+                ? { background:'linear-gradient(135deg,#f59e0b,#d97706)', color:'#0c0b09', fontWeight:500 }
                 : { background:'#0f1e35', color:'#e2e8f0', border:'1px solid #302c28' }
               }
             >{m.content}</div>
@@ -968,7 +1037,7 @@ function Chatbot({ open, onClose, preload, onConsumed }) {
 
         {load && (
           <div className="flex justify-start">
-            <div className="rounded-2xl px-4 py-3" style={{ background:'#0f1e35', border:'1px solid #302c28' }}>
+            <div className="rounded-2xl px-4 py-3" style={{ background:'#17140f', border:'1px solid #302c28' }}>
               {[0,.22,.44].map((d,i)=>(
                 <span key={i} style={{ display:'inline-block',width:6,height:6,borderRadius:'50%',background:'#f59e0b',margin:'0 2px',animation:`dp 1.4s ease ${d}s infinite` }}/>
               ))}
@@ -1287,9 +1356,9 @@ export default function Portfolio() {
     const L = [
       '> Initializing portfolio...',
       '> Engineer: Ihtisham Ali',
-      '> Stack: React · .NET · Next.js · AI Automations',
+      '> Focus: payments · system integration · applied AI',
+      '> Stack: .NET · React · TypeScript · Azure',
       '> Status: Open to opportunities ✅',
-      '> Loading interface... done.',
     ];
     let cancelled = false;
     setLines([]);   // reset so StrictMode double-fire doesn't stack lines
@@ -1319,14 +1388,11 @@ export default function Portfolio() {
     }
     setCTool(p=>({...p,load:true,err:'',out:''}));
     try {
-      const out = await callClaude(
-        "Write a short (3-4 sentence) professional introduction email from Ihtisham Ali, a full-stack software engineer at Meraki-IT Solution with 3+ years in hospitality tech, AI automation, and multi-platform integrations, to the company/project described. Tone: confident, not arrogant. End with availability for a call. Sign off as Ihtisham Ali.",
-        [{ role:'user', content:cTool.inp }]
-      );
+      const out = await callAI('intro', [{ role:'user', content:cTool.inp }]);
       _rlBump('contact_ai');
       setCTool(p=>({...p,out,load:false}));
-    } catch {
-      setCTool(p=>({...p,err:'Something went wrong. Please try again.',load:false}));
+    } catch (e) {
+      setCTool(p=>({...p,err:e.message || 'Something went wrong. Please try again.',load:false}));
     }
   };
 
@@ -1417,7 +1483,7 @@ export default function Portfolio() {
                 className="text-[#64748b] mt-5 mb-3"
                 style={{ fontSize:'clamp(1rem,1.8vw,1.15rem)', fontWeight:500, animation:'heroFocus 1.4s cubic-bezier(0.16,1,0.3,1) .22s both' }}
               >
-                Software Engineer &nbsp;·&nbsp; AI Builder &nbsp;·&nbsp; Full Stack
+                Software Engineer &nbsp;·&nbsp; Payments &amp; Integrations &nbsp;·&nbsp; Applied AI
               </p>
 
               {/* Tagline */}
@@ -1425,8 +1491,8 @@ export default function Portfolio() {
                 className="text-[#374151] leading-relaxed mb-10 max-w-lg"
                 style={{ fontSize:'1rem', animation:'heroFocus 1.4s cubic-bezier(0.16,1,0.3,1) .32s both' }}
               >
-                3.5 years shipping production software that hotels actually run.
-                Now building AI systems that think.
+                3.5 years building the systems hotels run on — payment platforms,
+                PMS integrations, and the AI pipelines behind them.
               </p>
 
               {/* CTAs */}
@@ -1594,8 +1660,8 @@ export default function Portfolio() {
       <div style={{ padding:'2.5rem 0', overflow:'hidden', background:'#0c0b09', borderTop:'1px solid #292524', borderBottom:'1px solid #292524' }}>
         <ScrollVelocity
           texts={[
-            'React · Next.js · .NET (C#) · MySQL · Python · REST APIs · AI Automations · SignalR · Chrome Extensions',
-            'PostgreSQL · TypeScript · Claude API · Payment APIs · WhatsApp APIs · Agile · Git · CI/CD · Code Review',
+            '.NET · React · Next.js · TypeScript · Azure Functions · Service Bus · REST APIs · SignalR · Chrome MV3',
+            'Payment Gateways · Azure Cognitive Services · PostgreSQL · SQL Server · EF Core · Socket.io · CI/CD · Code Review',
           ]}
           velocity={70}
           className="f-mono"
@@ -1616,9 +1682,9 @@ export default function Portfolio() {
             {/* bio */}
             <div className="reveal" style={{ '--i':1 }}>
               <div className="space-y-4 text-[#94a3b8] leading-7 text-[.95rem]">
-                <p>I'm a software engineer at <span className="text-[#f59e0b]">Meraki-IT Solution</span>, where I've spent 3+ years designing and shipping <span className="text-white">scalable architecture</span> for the hospitality industry. Not prototypes — production deployments that hotels run daily.</p>
-                <p>Working in a cross-functional agile environment, I translate stakeholder requirements into full-stack systems: OCR pipelines, multi-channel messaging (WhatsApp, SMS, Email), payment gateway integrations, loyalty engines, and REST API design across the board. React and Next.js on the frontend, .NET on the backend, MySQL underneath.</p>
-                <p>I own every layer of code review and production deployments — shipping features end-to-end in sprints without breaking what works. Right now I'm deep in AI automation, building LLM systems that act as decision-makers, not decorative features.</p>
+                <p>I'm a software engineer at <span className="text-[#f59e0b]">Meraki-IT Solution</span>, working remotely on production systems for a large South African hotel group. Three and a half years on the same domain, which is long enough to have <span className="text-white">built the thing, watched it strain, and rebuilt it properly</span>.</p>
+                <p>Most of my work is <span className="text-white">integration</span>: making systems that were never designed to talk to each other do it reliably. Payment gateways, property-management systems, CRMs, kiosks, review platforms, messaging providers. The interesting problems are rarely the happy path — they're idempotency, ordering, partial failure, and what happens when a third party goes down mid-transaction.</p>
+                <p>Right now I'm leading a ground-up rebuild moving the group off a legacy PMS vendor's SOAP and file-drop integration onto a modern event-driven platform — and building AI pipelines that turn raw operational data, like call-centre audio, into something a business can actually act on.</p>
               </div>
 
               <div
@@ -1648,10 +1714,11 @@ export default function Portfolio() {
                   </div>
                   <ul className="space-y-1.5">
                     {[
-                      'Shipped scalable .NET + React systems serving 10+ hotel properties in production.',
-                      'Designed REST APIs integrating OCR, WhatsApp, SMS, and payment gateways.',
-                      'Built LLM automation platform (.NET + Python) reducing manual ops by ~70%.',
-                      'Code review, agile sprints, cross-functional collaboration with product & QA.',
+                      'Built and own the group\'s payment platform — 4 gateways, VCC processing, reconciliation.',
+                      'Leading the PMS migration: legacy SOAP/file-drop → .NET 10, Azure Functions + Service Bus.',
+                      'Shipped a production AI pipeline turning call-centre audio into categorised operational insight.',
+                      'Real-time systems over SignalR and Socket.io; Chrome MV3 extension used daily by front-desk staff.',
+                      'Code review, agile sprints, cross-functional work with product & QA.',
                     ].map((b,idx)=>(
                       <li key={idx} className="text-[#64748b] text-xs leading-relaxed flex gap-2">
                         <span style={{ color:'#f59e0b',flexShrink:0 }}>▸</span>{b}
@@ -1701,7 +1768,7 @@ export default function Portfolio() {
             <p className="text-[#475569] text-sm mb-12">Click any node to explore that skill category.</p>
           </div>
 
-          {/* neural canvas — full width */}
+          {/* Neural canvas — click to explore a category */}
           <div className="reveal" style={{ '--i':1 }}>
             <div className="glass rounded-2xl" style={{ height:420, border:'1px solid #292524', position:'relative' }}>
               <NeuralCanvas activeNode={skillNode} onNodeClick={setSkillNode}/>
@@ -1853,24 +1920,21 @@ export default function Portfolio() {
               <AICard
                 icon="🔍" title="Code Explainer" desc="Paste any code — get a plain-English breakdown"
                 multi={true} ph="// paste your code here…" btn="Explain with AI"
-                limitKey="code_explain"
-                sys="You are a helpful coding assistant. Explain the following code clearly and concisely for a developer audience. Focus on what it does, how it works, and any notable patterns or potential issues."
+                limitKey="code_explain" mode="explain"
               />
             </div>
             <div className="reveal" style={{ '--i':2 }}>
               <AICard
                 icon="🧠" title="Stack Recommender" desc="Describe your idea — get an opinionated tech stack"
                 multi={false} ph="A real-time collaboration tool for remote teams…" btn="Recommend a Stack"
-                limitKey="stack_rec"
-                sys="You are an expert software architect. Based on the project idea given, recommend the ideal tech stack (frontend, backend, database, deployment). Give 1-2 sentence reasoning for each choice. Be opinionated and practical. Format clearly."
+                limitKey="stack_rec" mode="stack"
               />
             </div>
             <div className="reveal" style={{ '--i':3 }}>
               <AICard
                 icon="🛡️" title="Code Reviewer" desc="Get structured feedback: bugs, improvements, verdict"
                 multi={true} ph="// paste code for review…" btn="Review my Code"
-                limitKey="code_review"
-                sys="You are a senior software engineer doing a thorough code review. Analyze the code for bugs, security issues, performance, and style. Return structured feedback with these sections: **Issues Found**, **Improvements**, and **Verdict** (Good / Needs Work / Major Issues). Be direct and specific."
+                limitKey="code_review" mode="review"
               />
             </div>
           </div>
@@ -1884,7 +1948,7 @@ export default function Portfolio() {
             
             <h2 className="f-space font-bold text-4xl text-white mb-3">Let's Build Something</h2>
             <div className="line-grow mb-4" style={{ height:2, background:'linear-gradient(90deg,#22c55e,#f59e0b,transparent)', borderRadius:2 }}/>
-            <p className="text-[#475569] text-sm mb-14">Open to full-time roles, freelance contracts, and interesting collaborations.</p>
+            <p className="text-[#475569] text-sm mb-14">Open to full-time roles, freelance contracts, and interesting collaborations — especially anything involving payments, system integration, or applied AI.</p>
           </div>
 
           {/* ── Contact Form ── */}
@@ -1979,8 +2043,8 @@ export default function Portfolio() {
             {cTool.err && <p className="text-[#ef4444] text-xs mb-3">{cTool.err}</p>}
             {cTool.out && (
               <div
-                className="rounded-xl p-4 text-xs f-mono text-[#d1fae5] leading-relaxed"
-                style={{ background:'#040910', border:'1px solid #0a1f0a', whiteSpace:'pre-wrap', animation:'fi .4s ease', boxShadow:'inset 0 0 24px #f59e0b09' }}
+                className="rounded-xl p-4 text-xs f-mono text-[#e7e5e4] leading-relaxed"
+                style={{ background:'#0a0908', border:'1px solid #292524', whiteSpace:'pre-wrap', animation:'fi .4s ease', boxShadow:'inset 0 0 24px #f59e0b09' }}
               >{cTool.out}</div>
             )}
           </TiltCard>

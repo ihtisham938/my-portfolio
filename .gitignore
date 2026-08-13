@@ -1,7 +1,12 @@
-node_modules/
-dist/
-.vs/
-nul
-*.local
+node_modules
+dist
+.vercel
+.vs
+
+# Secrets — the Gemini key lives in Vercel env vars, never in the repo
 .env
-.env.*
+.env.local
+.env.*.local
+
+.DS_Store
+*.log
