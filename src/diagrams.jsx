@@ -1,272 +1,183 @@
 // Architecture diagrams — hand-authored inline SVG.
 //
 // Deliberately no mermaid/d3: these are three fixed diagrams, and a rendering
-// library would cost ~1MB of bundle to draw what 400 lines of SVG already does,
-// with less control over the theme.
+// library would cost ~1MB of bundle to draw what a few hundred lines of SVG
+// already does, with less control over the palette.
 //
-// Sanitisation rule for everything in this file: shapes and roles only. No client
-// name, no product UI, no real endpoints, table names, or schema. Anything drawn
-// dashed + tagged "planned" is designed but not yet shipped — never presented as built.
+// Sanitisation rule for everything in this file: shapes and roles only. No
+// client name, no product UI, no real endpoints, table names, or schema.
 
-const C = {
-  line:    '#44403c',
-  box:     '#151412',
-  boxEdge: '#292524',
-  text:    '#f1f5f9',
-  sub:     '#78716c',
-  amber:   '#f59e0b',
-  red:     '#ef4444',
-  green:   '#22c55e',
-  blue:    '#3b82f6',
-  purple:  '#a855f7',
-};
+const M = 'Cascadia Mono, Consolas, monospace';
 
-// ── primitives ──────────────────────────────────────────────────────────────
-function Box({ x, y, w, h, title, sub, accent = C.amber, planned = false }) {
+/* ── Hero: a payment travelling from guest to ledger ───────────────────── */
+export function PaymentFlow() {
   return (
-    <g>
-      <rect
-        x={x} y={y} width={w} height={h} rx="10"
-        fill={C.box}
-        stroke={planned ? accent : C.boxEdge}
-        strokeWidth={planned ? 1.25 : 1}
-        strokeDasharray={planned ? '5 4' : undefined}
-        opacity={planned ? 0.75 : 1}
-      />
-      <rect x={x} y={y} width="3" height={h} rx="1.5" fill={accent} opacity={planned ? 0.55 : 1} />
-      <text
-        x={x + w / 2} y={sub ? y + h / 2 - 6 : y + h / 2 + 1}
-        textAnchor="middle" dominantBaseline="middle"
-        fill={C.text} fontSize="12.5" fontWeight="600"
-        fontFamily="'Space Grotesk',sans-serif"
-      >{title}</text>
-      {sub && (
-        <text
-          x={x + w / 2} y={y + h / 2 + 11}
-          textAnchor="middle" dominantBaseline="middle"
-          fill={C.sub} fontSize="9.5"
-          fontFamily="'JetBrains Mono',monospace"
-        >{sub}</text>
-      )}
-    </g>
+    <svg
+      viewBox="0 0 440 268"
+      width="100%"
+      style={{ minWidth: 400 }}
+      role="img"
+      aria-label="A guest payment travels from a hosted page through a routing layer to one of four gateways, then into reconciliation and the ledger. A retry and expiry job closes anything left open."
+    >
+      <g fontFamily={M} fontSize="8.5">
+        <rect x="6" y="112" width="64" height="32" rx="3" fill="#101d2e" stroke="#27405e" />
+        <text x="38" y="132" fill="#e4ebf4" textAnchor="middle">GUEST</text>
+
+        <rect x="98" y="112" width="80" height="32" rx="3" fill="#101d2e" stroke="#3aa8f0" />
+        <text x="138" y="126" fill="#e4ebf4" textAnchor="middle">HOSTED</text>
+        <text x="138" y="137" fill="#8ba2bf" textAnchor="middle">PAY PAGE</text>
+
+        <rect x="206" y="102" width="76" height="52" rx="3" fill="#132339" stroke="#a78bfa" />
+        <text x="244" y="122" fill="#e4ebf4" textAnchor="middle">ROUTER</text>
+        <text x="244" y="134" fill="#a78bfa" textAnchor="middle">1 interface</text>
+        <text x="244" y="146" fill="#546d8a" textAnchor="middle">n gateways</text>
+
+        <rect x="316" y="34" width="66" height="24" rx="2" fill="#101d2e" stroke="#1b2c42" />
+        <text x="349" y="49" fill="#8ba2bf" textAnchor="middle">PayU</text>
+        <rect x="316" y="66" width="66" height="24" rx="2" fill="#101d2e" stroke="#1b2c42" />
+        <text x="349" y="81" fill="#8ba2bf" textAnchor="middle">Ozow</text>
+        <rect x="316" y="116" width="66" height="24" rx="2" fill="#0f2740" stroke="#3aa8f0" />
+        <text x="349" y="131" fill="#3aa8f0" textAnchor="middle">PayFlex</text>
+        <rect x="316" y="148" width="66" height="24" rx="2" fill="#101d2e" stroke="#1b2c42" />
+        <text x="349" y="163" fill="#8ba2bf" textAnchor="middle">Turnstay</text>
+
+        <rect x="206" y="204" width="76" height="32" rx="3" fill="#101d2e" stroke="#2fd39b" />
+        <text x="244" y="218" fill="#2fd39b" textAnchor="middle">RECONCILE</text>
+        <text x="244" y="229" fill="#546d8a" textAnchor="middle">&#8594; ledger</text>
+
+        <rect x="90" y="204" width="88" height="32" rx="3" fill="#101d2e" stroke="#1b2c42" />
+        <text x="134" y="218" fill="#8ba2bf" textAnchor="middle">RETRY /</text>
+        <text x="134" y="229" fill="#8ba2bf" textAnchor="middle">EXPIRY JOB</text>
+
+        <text x="298" y="98" fill="#546d8a" fontSize="7">VCC</text>
+      </g>
+
+      <g fill="none" strokeLinecap="round">
+        <path d="M70 128 H98" stroke="#27405e" strokeWidth="1.2" />
+        <path d="M178 128 H206" stroke="#27405e" strokeWidth="1.2" />
+        <path
+          d="M282 128 H300 M300 128 V46 H316 M300 128 V78 H316 M300 128 H316 M300 128 V160 H316"
+          stroke="#1b2c42"
+          strokeWidth="1.2"
+        />
+        <path d="M244 154 V204" stroke="#27405e" strokeWidth="1.2" />
+        <path d="M206 220 H178" stroke="#1b2c42" strokeWidth="1.2" strokeDasharray="2 4" />
+        <path d="M134 204 V144" stroke="#1b2c42" strokeWidth="1.2" strokeDasharray="2 4" />
+
+        <path className="flow" d="M70 128 H98 M178 128 H206" stroke="#3aa8f0" strokeWidth="2" />
+        <path className="flow" d="M282 128 H316" stroke="#3aa8f0" strokeWidth="2" />
+        <path className="flow slow" d="M244 154 V204" stroke="#2fd39b" strokeWidth="2" />
+      </g>
+
+      <circle className="ping" cx="349" cy="128" r="12" fill="none" stroke="#3aa8f0" strokeWidth="1" />
+    </svg>
   );
 }
 
-function Arrow({ from, to, label, dashed = false, color = C.line, curve = 0 }) {
-  const [x1, y1] = from;
-  const [x2, y2] = to;
-  const d = curve
-    ? `M ${x1} ${y1} C ${x1 + curve} ${y1}, ${x2 - curve} ${y2}, ${x2} ${y2}`
-    : `M ${x1} ${y1} L ${x2} ${y2}`;
-  const mx = (x1 + x2) / 2;
-  const my = (y1 + y2) / 2;
-  return (
-    <g>
-      <path
-        d={d} fill="none" stroke={color} strokeWidth="1.4"
-        strokeDasharray={dashed ? '5 4' : undefined}
-        markerEnd="url(#arrowhead)"
-      />
-      {label && (
-        <text
-          x={mx} y={my - 6} textAnchor="middle"
-          fill={C.sub} fontSize="9" fontFamily="'JetBrains Mono',monospace"
-        >{label}</text>
-      )}
-    </g>
-  );
-}
-
-function Lane({ x, y, w, h, label, color }) {
-  return (
-    <g>
-      <rect x={x} y={y} width={w} height={h} rx="12"
-        fill="none" stroke={color} strokeWidth="1" opacity="0.22" />
-      <text x={x + 12} y={y + 17} fill={color} fontSize="9.5" opacity="0.75"
-        fontFamily="'JetBrains Mono',monospace" letterSpacing="1.2">{label}</text>
-    </g>
-  );
-}
-
-function Defs() {
-  return (
-    <defs>
-      <marker id="arrowhead" markerWidth="7" markerHeight="7"
-        refX="6.2" refY="2.6" orient="auto">
-        <path d="M0,0 L0,5.2 L6,2.6 z" fill={C.line} />
-      </marker>
-    </defs>
-  );
-}
-
-function Frame({ children, viewBox, minWidth = 760 }) {
-  return (
-    <div style={{ overflowX: 'auto', width: '100%' }}>
-      <svg
-        viewBox={viewBox}
-        style={{ width: '100%', minWidth, height: 'auto', display: 'block' }}
-        role="img"
-      >
-        <Defs />
-        {children}
-      </svg>
-    </div>
-  );
-}
-
-function Legend({ items }) {
-  return (
-    <div className="flex flex-wrap gap-x-5 gap-y-2 mt-4 pt-3" style={{ borderTop: '1px solid #242120' }}>
-      {items.map(it => (
-        <div key={it.label} className="flex items-center gap-2">
-          <span style={{
-            display: 'inline-block', width: 14, height: 0,
-            borderTop: `2px ${it.dashed ? 'dashed' : 'solid'} ${it.color}`,
-          }} />
-          <span className="f-mono" style={{ fontSize: 9.5, color: '#78716c' }}>{it.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// ── 1. Payment platform ─────────────────────────────────────────────────────
-export function PaymentsDiagram() {
-  const gws = ['Gateway A', 'Gateway B', 'Gateway C', 'Gateway D'];
-  return (
-    <>
-      <Frame viewBox="0 0 900 430">
-        <title>Payment platform architecture</title>
-
-        <Lane x={560} y={28} w={310} h={244} label="PAYMENT PROVIDERS" color={C.green} />
-
-        <Box x={26}  y={132} w={104} h={56} title="Guest"       sub="browser"        accent={C.blue} />
-        <Box x={176} y={132} w={150} h={56} title="Hosted Page" sub="card capture"   accent={C.amber} />
-        <Box x={372} y={124} w={158} h={72} title="Payment Orchestrator" sub="one interface, N providers" accent={C.amber} />
-
-        {gws.map((g, i) => (
-          <Box key={g} x={596} y={56 + i * 54} w={140} h={42} title={g} accent={C.green} />
-        ))}
-
-        <Box x={372} y={236} w={158} h={54} title="Transaction Store" sub="full audit trail" accent={C.blue} />
-        <Box x={372} y={330} w={158} h={58} title="Retry / Expiry Jobs" sub="orphaned payments" accent={C.purple} />
-        <Box x={166} y={330} w={170} h={58} title="Finance Portal" sub="reconciliation + reporting" accent={C.amber} />
-
-        <Arrow from={[130, 160]} to={[172, 160]} />
-        <Arrow from={[326, 160]} to={[368, 160]} />
-        {gws.map((g, i) => (
-          <Arrow key={g} from={[530, 160]} to={[592, 77 + i * 54]} curve={38} />
-        ))}
-        <Arrow from={[451, 196]} to={[451, 232]} label="record" />
-        <Arrow from={[451, 290]} to={[451, 326]} label="sweep" />
-        <Arrow from={[368, 359]} to={[340, 359]} />
-
-        <text x={745} y={296} fill={C.sub} fontSize="9.5" fontFamily="'JetBrains Mono',monospace"
-          textAnchor="middle">adding a 5th provider =</text>
-        <text x={745} y={310} fill={C.green} fontSize="9.5" fontFamily="'JetBrains Mono',monospace"
-          textAnchor="middle">one implementation, no rewrite</text>
-      </Frame>
-      <Legend items={[{ label: 'Built and in production', color: C.amber }]} />
-    </>
-  );
-}
-
-// ── 2. PMS migration, legacy → target ───────────────────────────────────────
+/* ── Migration: what it was, what it becomes ───────────────────────────── */
 export function MigrationDiagram() {
   return (
-    <>
-      <Frame viewBox="0 0 900 440" minWidth={820}>
-        <title>PMS integration migration — legacy versus target architecture</title>
+    <svg
+      viewBox="0 0 420 190"
+      width="100%"
+      style={{ minWidth: 380 }}
+      role="img"
+      aria-label="The legacy architecture used SOAP, file drops and polling into one shared database across roughly 49 projects. The rebuild routes a vendor REST API through a service bus with deduplication and ordering, into isolated vertical slices."
+    >
+      <g fontFamily={M} fontSize="8">
+        <text x="8" y="14" fill="#e8734a" letterSpacing="1.5">LEGACY</text>
+        <rect x="8" y="24" width="72" height="22" rx="2" fill="#1d1512" stroke="#e8734a" opacity=".85" />
+        <text x="44" y="38" fill="#e8734a" textAnchor="middle">SOAP</text>
+        <rect x="8" y="52" width="72" height="22" rx="2" fill="#1d1512" stroke="#e8734a" opacity=".85" />
+        <text x="44" y="66" fill="#e8734a" textAnchor="middle">FILE DROP</text>
+        <rect x="8" y="80" width="72" height="22" rx="2" fill="#1d1512" stroke="#e8734a" opacity=".85" />
+        <text x="44" y="94" fill="#e8734a" textAnchor="middle">POLLING</text>
+        <rect x="8" y="118" width="72" height="40" rx="2" fill="#151d28" stroke="#546d8a" />
+        <text x="44" y="134" fill="#8ba2bf" textAnchor="middle">49 PROJECTS</text>
+        <text x="44" y="147" fill="#546d8a" textAnchor="middle">shared DB</text>
 
-        <Lane x={20}  y={26} w={392} h={386} label="LEGACY — BEING REPLACED" color={C.red} />
-        <Lane x={468} y={26} w={412} h={386} label="TARGET — IN FLIGHT"      color={C.green} />
+        <line x1="112" y1="10" x2="112" y2="178" stroke="#1b2c42" strokeDasharray="3 5" />
 
-        {/* legacy */}
-        <Box x={48}  y={70}  w={150} h={54} title="Legacy PMS"    sub="SOAP + file drop" accent={C.red} />
-        <Box x={48}  y={168} w={150} h={54} title="Polling Jobs"  sub="scheduled pull"   accent={C.red} />
-        <Box x={232} y={118} w={158} h={58} title="~49 Projects"  sub="one per concern"  accent={C.red} />
-        <Box x={232} y={238} w={158} h={54} title="Shared DB"                            accent={C.red} />
-        <Arrow from={[123, 124]} to={[123, 164]} />
-        <Arrow from={[198, 195]} to={[228, 160]} />
-        <Arrow from={[198, 97]}  to={[228, 132]} />
-        <Arrow from={[311, 176]} to={[311, 234]} />
-        <text x={216} y={340} textAnchor="middle" fill={C.red} fontSize="10"
-          fontFamily="'JetBrains Mono',monospace" opacity="0.8">one slow integration</text>
-        <text x={216} y={355} textAnchor="middle" fill={C.red} fontSize="10"
-          fontFamily="'JetBrains Mono',monospace" opacity="0.8">blocks the others</text>
+        <text x="132" y="14" fill="#a78bfa" letterSpacing="1.5">REBUILD</text>
+        <rect x="132" y="70" width="74" height="34" rx="2" fill="#101d2e" stroke="#3aa8f0" />
+        <text x="169" y="84" fill="#3aa8f0" textAnchor="middle">REST API</text>
+        <text x="169" y="96" fill="#546d8a" textAnchor="middle">vendor</text>
 
-        {/* target */}
-        <Box x={492} y={70}  w={148} h={54} title="Vendor PMS"   sub="REST API"         accent={C.green} />
-        <Box x={492} y={168} w={148} h={54} title="Ingest Funcs" sub="serverless"       accent={C.green} />
-        <Box x={686} y={168} w={170} h={54} title="Message Bus"  sub="dedup + ordering" accent={C.amber} />
-        <Box x={686} y={262} w={170} h={48} title="Subscriber"   sub="per integration"  accent={C.green} />
-        <Box x={686} y={324} w={170} h={48} title="Subscriber"   sub="per integration"  planned accent={C.green} />
-        <Box x={492} y={262} w={148} h={48} title="Domain Store"                        accent={C.blue} />
+        <rect x="232" y="70" width="74" height="34" rx="2" fill="#151d38" stroke="#a78bfa" />
+        <text x="269" y="84" fill="#a78bfa" textAnchor="middle">SERVICE BUS</text>
+        <text x="269" y="96" fill="#546d8a" textAnchor="middle">dedup+order</text>
 
-        <Arrow from={[566, 124]} to={[566, 164]} label="pull" />
-        <Arrow from={[640, 195]} to={[682, 195]} label="publish" />
-        <Arrow from={[771, 222]} to={[771, 258]} />
-        <Arrow from={[566, 222]} to={[566, 258]} />
-        {/* the bus fans out to N subscribers — not subscriber-to-subscriber */}
-        <text x={771} y={319} textAnchor="middle" fill={C.green} fontSize="13"
-          opacity="0.5" fontFamily="'JetBrains Mono',monospace">⋮</text>
+        <rect x="332" y="26" width="80" height="26" rx="2" fill="#101d2e" stroke="#1b2c42" />
+        <text x="372" y="42" fill="#8ba2bf" textAnchor="middle">GUESTS</text>
+        <rect x="332" y="60" width="80" height="26" rx="2" fill="#101d2e" stroke="#1b2c42" />
+        <text x="372" y="76" fill="#8ba2bf" textAnchor="middle">RESERVATIONS</text>
+        <rect x="332" y="94" width="80" height="26" rx="2" fill="#0f2740" stroke="#3aa8f0" />
+        <text x="372" y="110" fill="#3aa8f0" textAnchor="middle">INVOICING</text>
+        <rect x="332" y="128" width="80" height="26" rx="2" fill="#101d2e" stroke="#1b2c42" />
+        <text x="372" y="144" fill="#546d8a" textAnchor="middle">+ n slices</text>
+      </g>
 
-        <text x={674} y={392} textAnchor="middle" fill={C.green} fontSize="10"
-          fontFamily="'JetBrains Mono',monospace" opacity="0.85">failures isolate per subscriber</text>
-      </Frame>
-      <Legend items={[
-        { label: 'Built', color: C.green },
-        { label: 'Designed, not yet shipped', color: C.green, dashed: true },
-        { label: 'Legacy, being retired', color: C.red },
-      ]} />
-    </>
+      <g fill="none" strokeLinecap="round">
+        <path d="M80 35 H96 V138 H80" stroke="#3b2a24" strokeWidth="1" />
+        <path d="M80 63 H96" stroke="#3b2a24" strokeWidth="1" />
+        <path d="M80 91 H96" stroke="#3b2a24" strokeWidth="1" />
+        <path d="M206 87 H232" stroke="#27405e" strokeWidth="1.2" />
+        <path
+          d="M306 87 H320 M320 87 V39 H332 M320 87 V73 H332 M320 87 H332 M320 87 V141 H332"
+          stroke="#1b2c42"
+          strokeWidth="1.2"
+        />
+        <path className="flow" d="M206 87 H232" stroke="#a78bfa" strokeWidth="2" />
+        <path className="flow slow" d="M320 87 H332" stroke="#3aa8f0" strokeWidth="2" />
+      </g>
+    </svg>
   );
 }
 
-// ── 3. AI call analytics pipeline ───────────────────────────────────────────
-export function AIPipelineDiagram() {
+/* ── AI pipeline: five stages, independent failure ─────────────────────── */
+export function PipelineDiagram() {
   return (
-    <>
-      <Frame viewBox="0 0 900 400">
-        <title>AI call analytics pipeline architecture</title>
+    <svg
+      viewBox="0 0 420 150"
+      width="100%"
+      style={{ minWidth: 380 }}
+      role="img"
+      aria-label="A five-stage pipeline: ingest, transcribe, analyse, categorise, store. Each stage is an independent function over shared blob storage, and a benchmark harness feeds the transcribe stage."
+    >
+      <g fontFamily={M} fontSize="7.5">
+        <rect x="6" y="46" width="70" height="30" rx="2" fill="#101d2e" stroke="#27405e" />
+        <text x="41" y="65" fill="#8ba2bf" textAnchor="middle">INGEST</text>
+        <rect x="90" y="46" width="70" height="30" rx="2" fill="#0f2740" stroke="#3aa8f0" />
+        <text x="125" y="60" fill="#3aa8f0" textAnchor="middle">TRANSCRIBE</text>
+        <text x="125" y="70" fill="#546d8a" textAnchor="middle">speech</text>
+        <rect x="174" y="46" width="70" height="30" rx="2" fill="#151d38" stroke="#a78bfa" />
+        <text x="209" y="60" fill="#a78bfa" textAnchor="middle">ANALYSE</text>
+        <text x="209" y="70" fill="#546d8a" textAnchor="middle">topic+intent</text>
+        <rect x="258" y="46" width="70" height="30" rx="2" fill="#101d2e" stroke="#27405e" />
+        <text x="293" y="65" fill="#8ba2bf" textAnchor="middle">CATEGORISE</text>
+        <rect x="342" y="46" width="70" height="30" rx="2" fill="#101d2e" stroke="#2fd39b" />
+        <text x="377" y="65" fill="#2fd39b" textAnchor="middle">STORE</text>
 
-        <Lane x={20} y={44} w={860} h={128} label="STAGED PIPELINE — EACH STAGE SCALES AND FAILS INDEPENDENTLY" color={C.amber} />
+        <rect x="90" y="8" width="70" height="22" rx="2" fill="#0e1725" stroke="#1b2c42" strokeDasharray="3 3" />
+        <text x="125" y="22" fill="#546d8a" textAnchor="middle">BENCHMARK</text>
 
-        <Box x={40}  y={80}  w={124} h={58} title="Call Audio"    sub="ingest"          accent={C.blue} />
-        <Box x={204} y={80}  w={140} h={58} title="Transcribe"    sub="speech-to-text"  accent={C.red} />
-        <Box x={384} y={80}  w={140} h={58} title="Analyse"       sub="topic + intent"  accent={C.red} />
-        <Box x={564} y={80}  w={140} h={58} title="Categorise"    sub="classify"        accent={C.red} />
-        <Box x={744} y={80}  w={124} h={58} title="Insight Store" sub="queryable"       accent={C.blue} />
-
-        <Arrow from={[164, 109]} to={[200, 109]} />
-        <Arrow from={[344, 109]} to={[380, 109]} />
-        <Arrow from={[524, 109]} to={[560, 109]} />
-        <Arrow from={[704, 109]} to={[740, 109]} />
-
-        {/* model selection provenance */}
-        <Box x={204} y={252} w={320} h={62} title="Benchmark Harness"
-          sub="managed STT vs. open model, on real audio" accent={C.purple} />
-        <Arrow from={[364, 248]} to={[300, 142]} dashed color={C.purple} />
-        <text x={544} y={286} fill={C.purple} fontSize="10" fontFamily="'JetBrains Mono',monospace"
-          opacity="0.9">→ model chosen on measured accuracy,</text>
-        <text x={544} y={300} fill={C.purple} fontSize="10" fontFamily="'JetBrains Mono',monospace"
-          opacity="0.9">   not vendor claims</text>
-
-        <text x={450} y={360} textAnchor="middle" fill={C.sub} fontSize="10"
-          fontFamily="'JetBrains Mono',monospace">
-          a failed stage retries in place — no re-transcribing the whole batch
+        <rect x="6" y="108" width="406" height="26" rx="2" fill="#0c1522" stroke="#1b2c42" />
+        <text x="209" y="125" fill="#546d8a" textAnchor="middle">
+          BLOB STORAGE — audio in, artefacts out, every stage idempotent
         </text>
-      </Frame>
-      <Legend items={[
-        { label: 'Production pipeline', color: C.amber },
-        { label: 'Evaluation work behind the design', color: C.purple, dashed: true },
-      ]} />
-    </>
+      </g>
+
+      <g fill="none" strokeLinecap="round">
+        <path d="M76 61 H90 M160 61 H174 M244 61 H258 M328 61 H342" stroke="#27405e" strokeWidth="1.2" />
+        <path d="M125 30 V46" stroke="#1b2c42" strokeWidth="1" strokeDasharray="2 3" />
+        <path
+          d="M41 76 V108 M125 76 V108 M209 76 V108 M293 76 V108 M377 76 V108"
+          stroke="#16232f"
+          strokeWidth="1"
+        />
+        <path className="flow" d="M76 61 H90 M160 61 H174" stroke="#3aa8f0" strokeWidth="2" />
+        <path className="flow slow" d="M244 61 H258 M328 61 H342" stroke="#2fd39b" strokeWidth="2" />
+      </g>
+    </svg>
   );
 }
-
-export const DIAGRAMS = {
-  1: { Component: PaymentsDiagram,   caption: 'Gateways sit behind one internal interface, so provider count is a config concern rather than an architectural one.' },
-  2: { Component: MigrationDiagram,  caption: 'The rebuild trades scheduled polling and a shared database for event-driven delivery with per-integration isolation.' },
-  3: { Component: AIPipelineDiagram, caption: 'Five discrete stages instead of one long job, so a failure costs one step rather than the whole run.' },
-};
