@@ -41,6 +41,32 @@ export const METRICS = [
   },
 ];
 
+// The stack band exists so nobody searching for a ".NET developer" or a
+// "Next.js developer" bounces off a page that only talks about payments.
+export const STACK = [
+  {
+    label: 'Backend',
+    items: ['.NET / C#', '.NET Core', 'ASP.NET', 'EF Core', 'Node / Express'],
+    accent: '#3aa8f0',
+  },
+  {
+    label: 'Frontend',
+    items: ['Next.js', 'React', 'TypeScript', 'Redux', 'Tailwind'],
+    accent: '#a78bfa',
+  },
+  {
+    label: 'Cloud & data',
+    items: ['Azure Functions', 'Service Bus', 'SQL Server', 'PostgreSQL', 'Azure DevOps'],
+    accent: '#2fd39b',
+  },
+  {
+    label: 'Real-time & AI',
+    items: ['SignalR', 'Socket.io', 'Cognitive Services', 'LLM integration', 'Chrome MV3'],
+    accent: '#e8734a',
+  },
+];
+
+// Framed as the client's problem, not my job title.
 export const SERVICES = [
   {
     tag: '01 · Payments',
@@ -53,18 +79,42 @@ export const SERVICES = [
   {
     tag: '02 · Integration',
     title: 'System integration',
-    body: 'PMS and CRM bridges, legacy SOAP to modern REST, event-driven with deduplication and per-entity ordering so one slow vendor cannot stall the rest.',
+    body: 'Two systems that refuse to talk to each other. PMS and CRM bridges, legacy SOAP to modern REST, event-driven with deduplication and ordering so one slow vendor cannot stall the rest.',
     points: ['Vendor migrations', 'Idempotent messaging', 'Multi-tenant credentials'],
     accent: '#a78bfa',
     width: '52%',
   },
   {
-    tag: '03 · Real-time & AI',
-    title: 'Live systems & pipelines',
-    body: 'Kiosk-to-staff sync, order alerting with acknowledgement, and speech-to-insight pipelines where the model was benchmarked rather than guessed.',
-    points: ['SignalR / Socket.io sync', 'Ack + dedupe alerting', 'Speech → structured insight'],
+    tag: '03 · Product',
+    title: 'Full-stack web apps',
+    body: 'The whole thing, not a layer of it: .NET APIs behind Next.js and React front ends, with the auth, roles and admin tooling a real business needs on day one.',
+    points: ['.NET + Next.js end to end', 'Azure AD / MSAL auth', 'Admin & finance portals'],
+    accent: '#3aa8f0',
+    width: '68%',
+  },
+  {
+    tag: '04 · Legacy',
+    title: 'Modernisation',
+    body: 'The system nobody wants to touch. I rebuild it incrementally, in vertical slices, while the old one keeps running — no big-bang cutover, no frozen roadmap.',
+    points: ['Strangler-style rebuilds', 'Clean architecture', 'Zero-downtime migration'],
+    accent: '#e8734a',
+    width: '44%',
+  },
+  {
+    tag: '05 · Real-time',
+    title: 'Live systems & alerting',
+    body: 'When someone has to know within a second. Kiosk-to-staff sync, live dashboards, and order alerting with acknowledgement so a missed order is impossible.',
+    points: ['SignalR / Socket.io', 'Ack + dedupe semantics', 'Health & ops dashboards'],
     accent: '#2fd39b',
     width: '26%',
+  },
+  {
+    tag: '06 · Automation & AI',
+    title: 'Manual work, removed',
+    body: 'Ops work a person is doing by hand. Speech-to-insight pipelines, document and ID capture, review-to-ticket automation, scheduled jobs that close the loop.',
+    points: ['Speech → structured insight', 'OCR & document capture', 'Third-party API automation'],
+    accent: '#a78bfa',
+    width: '38%',
   },
 ];
 
@@ -118,6 +168,53 @@ export const SYSTEMS = [
     caption: 'A failure costs one stage, not the whole run.',
   },
 ];
+
+// Shown as a compact grid under the three diagrammed systems — breadth without
+// diluting the ones that carry the argument.
+export const MORE_SYSTEMS = [
+  {
+    tag: 'Full-stack',
+    title: 'PMS ↔ CRM middleware and ops console',
+    desc: 'Middleware bridging property-management and CRM data across a hotel group — guest profiles, companies, revenue, invoicing — plus the internal console staff work in daily. The largest codebase I have worked in.',
+    stack: '.NET · Next.js · Redux · Azure MSAL · SQL Server',
+  },
+  {
+    tag: 'Browser platform',
+    title: 'Staff extension over a vendor UI',
+    desc: 'A Manifest V3 extension front-desk staff run on top of a third-party PMS web app: guest document capture, ID scanning, e-signature, and live kiosk sync so a guest finishing at a kiosk updates the staff panel instantly.',
+    stack: 'Chrome MV3 · React · TypeScript · SignalR · WXT',
+  },
+  {
+    tag: 'Real-time',
+    title: 'Order alerting, three moving parts',
+    desc: 'A WooCommerce webhook plugin feeds an Express and PostgreSQL backend, which pushes to a Next.js dashboard over Socket.io. Acknowledgement and dedupe built in — the failure that matters is a missed order, not a repeated one.',
+    stack: 'Node / Express · PostgreSQL · Socket.io · Next.js',
+  },
+  {
+    tag: 'Automation',
+    title: 'Guest reviews into actual work',
+    desc: 'Pulls satisfaction responses from a third-party review platform, auto-generates tickets for low-scoring feedback and notifies the right people. Turns a report nobody reads into work that lands in someone’s queue.',
+    stack: '.NET · EF Core · Mailgun · Clean Architecture',
+  },
+];
+
+// Placed after the specific work, never before it. The proof earns the trust;
+// this line makes sure nobody rules themselves out for being the wrong shape.
+export const CATCH_ALL = {
+  heading: 'Not on this list?',
+  body: "Everything above is what I've been hired for most, not the limit of it. If you need a web app, an internal tool, a customer portal, a dashboard, an API, an automation, or something that doesn't have a name yet — I build the whole thing, database to interface, and I own it end to end.",
+  line: "Tell me the problem in plain language. If I'm not the right person for it, I'll say so and point you at who is.",
+  examples: [
+    'Web & mobile-ready apps',
+    'Internal tools & portals',
+    'APIs & backends',
+    'Dashboards & reporting',
+    'Automations & scheduled jobs',
+    'Browser extensions',
+    'Third-party integrations',
+    'Rescue & handover projects',
+  ],
+};
 
 export const PHASES = [
   {

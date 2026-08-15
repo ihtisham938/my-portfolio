@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { PaymentFlow, MigrationDiagram, PipelineDiagram } from './diagrams.jsx';
-import { CONTACT, METRICS, SERVICES, SYSTEMS, PHASES, TX_STATES } from './content.js';
+import {
+  CONTACT, METRICS, STACK, SERVICES, SYSTEMS, MORE_SYSTEMS, CATCH_ALL, PHASES, TX_STATES,
+} from './content.js';
 import Chat from './components/Chat.jsx';
 
 const NAV = [
@@ -76,16 +78,17 @@ export default function App() {
           <div className="wrap">
             <div className="grid">
               <div>
-                <p className="lbl">Payments · Integration · Real-time</p>
+                <p className="lbl">Full-stack · .NET · Next.js · Azure</p>
                 <h1>
                   Systems that move money,
                   <br />
                   and never <span>lose it</span>.
                 </h1>
                 <p className="lede">
-                  I build the payment and integration plumbing behind hospitality businesses.{' '}
-                  <b>Four gateways behind one interface</b>, reconciliation your finance team
-                  actually trusts, and retry logic so no transaction ever sits in limbo.
+                  I&rsquo;m a full-stack engineer — <b>.NET on the back, Next.js and React on
+                  the front</b> — and I specialise in the parts most people avoid: payments,
+                  integrations between systems that weren&rsquo;t built to talk, and legacy
+                  platforms that still have to run while you replace them.
                 </p>
                 <div className="cta">
                   <a href="#contact" className="btn">Start a project</a>
@@ -128,14 +131,31 @@ export default function App() {
           </div>
         </div>
 
+        {/* ── stack ────────────────────────────────────────────────── */}
+        <div className="wrap">
+          <div className="stackband">
+            {STACK.map((g) => (
+              <div className="stackcol" key={g.label}>
+                <span className="lbl" style={{ color: g.accent }}>{g.label}</span>
+                <ul>
+                  {g.items.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* ── services ─────────────────────────────────────────────── */}
         <section>
           <div className="wrap">
             <div className="sec-h">
-              <h2>What I get hired for</h2>
+              <h2>Problems I get hired to solve</h2>
               <p>
-                Three kinds of work, all of it load-bearing. If it breaks, someone&rsquo;s money
-                or someone&rsquo;s guest is affected — that&rsquo;s the bar I build to.
+                I build whole systems, not one layer of them. All of this is load-bearing work
+                — if it breaks, someone&rsquo;s money or someone&rsquo;s customer is affected.
+                That&rsquo;s the bar I build to.
               </p>
             </div>
             <div className="svcs">
@@ -218,6 +238,38 @@ export default function App() {
                 </div>
               </article>
             ))}
+
+            <p className="lbl" style={{ margin: '2.2rem 0 1rem' }}>
+              Also built &amp; running
+            </p>
+            <div className="more">
+              {MORE_SYSTEMS.map((m) => (
+                <article className="more-card" key={m.title}>
+                  <span className="chip on">{m.tag}</span>
+                  <h3>{m.title}</h3>
+                  <p>{m.desc}</p>
+                  <p className="stack">{m.stack}</p>
+                </article>
+              ))}
+            </div>
+
+            {/* the general case, stated after the specific proof */}
+            <div className="catchall">
+              <div>
+                <p className="lbl">Anything else</p>
+                <h3>{CATCH_ALL.heading}</h3>
+                <p className="body">{CATCH_ALL.body}</p>
+                <p className="line">{CATCH_ALL.line}</p>
+                <a href="#contact" className="btn" style={{ marginTop: '1.2rem' }}>
+                  Describe your problem
+                </a>
+              </div>
+              <ul className="examples">
+                {CATCH_ALL.examples.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
