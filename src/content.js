@@ -6,6 +6,10 @@
 
 export const CONTACT = {
   email: 'ihtisham938@gmail.com',
+  // Click-to-chat rather than a tel: link and a printed number — a bare number
+  // in page text gets scraped and turned into spam calls within days. The digits
+  // are still in the href, so this reduces trivial harvesting, not all of it.
+  whatsapp: 'https://wa.me/923115276194',
   github: 'https://github.com/ihtisham938',
   linkedin: 'https://www.linkedin.com/in/ihtisham-ali-29b1101b5/',
   availability: '2 slots · Q4 2026',

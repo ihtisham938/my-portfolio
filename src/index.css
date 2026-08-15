@@ -290,7 +290,12 @@ section { padding-block:clamp(2.8rem,6vw,4.8rem); }
 .mailbox .row span:first-child { color:var(--tx3); letter-spacing:.1em;
   text-transform:uppercase; font-size:.63rem; align-self:center; }
 .mailbox .row span:last-child { color:var(--tx); }
+.mailbox .wa { color:var(--ok); border-bottom:1px solid transparent; transition:.18s; }
+.mailbox .wa:hover { border-bottom-color:var(--ok); }
 .mailbox .btn { width:100%; margin-top:1rem; }
+.mailbox .btn.wa-btn { background:transparent; color:var(--ok); border-color:#2fd39b55;
+  margin-top:.55rem; }
+.mailbox .btn.wa-btn:hover { background:#2fd39b12; border-color:var(--ok); color:var(--ok); }
 @media (max-width:880px){ .contact .inner { grid-template-columns:1fr; } }
 
 footer { border-top:1px solid var(--ln); padding-block:1.6rem;

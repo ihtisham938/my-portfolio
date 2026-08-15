@@ -317,6 +317,17 @@ export default function App() {
                   <span>{CONTACT.email}</span>
                 </div>
                 <div className="row">
+                  <span>WhatsApp</span>
+                  <a
+                    className="wa"
+                    href={CONTACT.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Message me →
+                  </a>
+                </div>
+                <div className="row">
                   <span>Response</span>
                   <span>{CONTACT.response}</span>
                 </div>
@@ -333,6 +344,14 @@ export default function App() {
                   href={`mailto:${CONTACT.email}?subject=Project%20enquiry`}
                 >
                   Start the conversation
+                </a>
+                <a
+                  className="btn wa-btn"
+                  href={CONTACT.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Or message on WhatsApp
                 </a>
               </div>
             </div>
