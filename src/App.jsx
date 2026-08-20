@@ -1,15 +1,25 @@
 import { useEffect, useState } from 'react';
-import { PaymentFlow, MigrationDiagram, PipelineDiagram } from './diagrams.jsx';
+import { SystemMap, PaymentFlow, MigrationDiagram, PipelineDiagram } from './diagrams.jsx';
 import {
   CONTACT, METRICS, STACK, SERVICES, SYSTEMS, MORE_SYSTEMS, CATCH_ALL, PHASES, TX_STATES,
+  AI_PROOF, OUTCOMES,
+  SHOWCASE,
 } from './content.js';
 import Chat from './components/Chat.jsx';
+import Lab from './Lab.jsx';
+import { Analytics } from '@vercel/analytics/react';
+import CaseStudy from './CaseStudy.jsx';
 
 const NAV = [
   { id: 'systems', label: 'Systems' },
+  { id: 'lab', label: 'AI demo', href: '#/lab/extract' },
   { id: 'work', label: 'How I work' },
   { id: 'contact', label: 'Contact' },
 ];
+
+/* Hoisted: passing a fresh array into useActiveSection on every render tore the
+   IntersectionObserver down and rebuilt it every render. */
+const NAV_IDS = NAV.map((n) => n.id);
 
 /* Marks the nav link for whichever section is currently in view. */
 function useActiveSection(ids) {
@@ -36,14 +46,55 @@ function useActiveSection(ids) {
   return active;
 }
 
+/* Hash routing, so a case study is a link you can send rather than a section
+   someone has to be told to scroll to. The nav keeps working from a case study
+   page for free: #systems stops matching the case pattern, so the marketing
+   page comes back and the effect below scrolls to the section once it exists. */
+function useHashRoute() {
+  const [hash, setHash] = useState(() => window.location.hash);
+
+  useEffect(() => {
+    const sync = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+
+  return hash;
+}
+
 function DiagramFor({ system }) {
+  if (system.visual === 'payments') return <PaymentFlow />;
   if (system.visual === 'migration') return <MigrationDiagram />;
   if (system.visual === 'pipeline') return <PipelineDiagram />;
   return null;
 }
 
 export default function App() {
-  const active = useActiveSection(NAV.map((n) => n.id));
+  const active = useActiveSection(NAV_IDS);
+  const hash = useHashRoute();
+  const caseSlug = (/^#\/case\/([\w-]+)$/.exec(hash) || [])[1];
+  const labSlug = (/^#\/lab\/([\w-]+)$/.exec(hash) || [])[1];
+  const isLab = Boolean(labSlug);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Runs after render, so the section exists by the time we look for it — the
+  // browser's own jump fires before React has mounted the marketing page.
+  useEffect(() => {
+    if (caseSlug || isLab) { window.scrollTo(0, 0); return; }
+    const id = hash.slice(1);
+    if (!id) return;
+    document.getElementById(id)?.scrollIntoView();
+  }, [hash, caseSlug, isLab]);
+
+  /* The mobile menu is a disclosure, so it has to close the way one does: on
+     navigation, and on Escape. */
+  useEffect(() => { setMenuOpen(false); }, [hash]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   return (
     <>
@@ -55,10 +106,14 @@ export default function App() {
             ihtisham<b>.</b>ali
           </span>
           <nav aria-label="Sections">
-            <ul>
+            <ul id="nav-list" className={menuOpen ? 'open' : undefined}>
               {NAV.map((n) => (
                 <li key={n.id}>
-                  <a href={`#${n.id}`} className={active === n.id ? 'on' : undefined}>
+                  <a
+                    href={n.href || `#${n.id}`}
+                    className={active === n.id ? 'on' : undefined}
+                    onClick={() => setMenuOpen(false)}
+                  >
                     {n.label}
                   </a>
                 </li>
@@ -69,26 +124,38 @@ export default function App() {
             <i />
             {CONTACT.availability}
           </span>
+          <button
+            type="button"
+            className="navtoggle"
+            aria-expanded={menuOpen}
+            aria-controls="nav-list"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span /><span /><span />
+          </button>
         </div>
       </header>
 
+      {isLab ? <Lab slug={labSlug} /> : caseSlug ? <CaseStudy slug={caseSlug} /> : (
       <main id="main">
         {/* ── hero ─────────────────────────────────────────────────── */}
         <section className="hero">
           <div className="wrap">
             <div className="grid">
               <div>
-                <p className="lbl">Full-stack · .NET · Next.js · Azure</p>
+                <p className="lbl">Full-stack · .NET · Next.js · Azure · Applied AI</p>
                 <h1>
-                  Systems that move money,
+                  Software that holds up
                   <br />
-                  and never <span>lose it</span>.
+                  when the business <span>runs on it</span>.
                 </h1>
                 <p className="lede">
                   I&rsquo;m a full-stack engineer — <b>.NET on the back, Next.js and React on
-                  the front</b> — and I specialise in the parts most people avoid: payments,
-                  integrations between systems that weren&rsquo;t built to talk, and legacy
-                  platforms that still have to run while you replace them.
+                  the front</b> — building web apps, internal tools, the integrations between
+                  systems that were never meant to talk, and the automation and AI that takes
+                  the manual work out of them. All of it load-bearing: real users on it, real
+                  money through it, and no quiet failures.
                 </p>
                 <div className="cta">
                   <a href="#contact" className="btn">Start a project</a>
@@ -103,15 +170,16 @@ export default function App() {
 
               <div className="dgm">
                 <div className="dgm-h">
-                  <span className="lbl">Payment flow · one of four gateways</span>
-                  <span className="lbl c1">live</span>
+                  <span className="lbl">System map · the shape most of this work takes</span>
+                  <span className="lbl c1">any domain</span>
                 </div>
                 <div className="dgm-b scroll">
-                  <PaymentFlow />
+                  <SystemMap />
                 </div>
                 <div className="dgm-f">
-                  Gateways sit behind one internal interface — adding a fifth is a client
-                  implementation, not a rewrite.
+                  Different industries, same skeleton — an interface, an API that owns the
+                  rules, integrations behind one contract, and jobs that clean up after
+                  everything.
                 </div>
               </div>
             </div>
@@ -203,39 +271,46 @@ export default function App() {
                     <h3>{s.title}</h3>
                     <p className="desc">{s.desc}</p>
                     <p className="stack">{s.stack}</p>
+                    {s.caseSlug && (
+                      <a className="cs-link" href={`#/case/${s.caseSlug}`}>
+                        Read how the model got chosen &rarr;
+                      </a>
+                    )}
                   </div>
 
-                  {s.visual === 'states' ? (
-                    <div>
-                      <p className="lbl" style={{ marginBottom: '.7rem' }}>
-                        Transaction lifecycle · every state is owned
-                      </p>
-                      <div className="states">
-                        {TX_STATES.map((st) => (
-                          <div className="state" key={st.name}>
-                            <span className="d" style={{ background: st.dot }} />
-                            <span className="n">{st.name}</span>
-                            <span className={`v ${st.tone}`}>{st.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="desc" style={{ fontSize: '.82rem' }}>
-                        {s.note}
-                      </p>
+                  <div className="dgm">
+                    <div className="dgm-h">
+                      <span className="lbl">{s.diagramLabel}</span>
+                      <span className={`lbl ${s.diagramTag.tone}`}>{s.diagramTag.text}</span>
                     </div>
-                  ) : (
-                    <div className="dgm">
-                      <div className="dgm-h">
-                        <span className="lbl">{s.diagramLabel}</span>
-                        <span className={`lbl ${s.diagramTag.tone}`}>{s.diagramTag.text}</span>
-                      </div>
-                      <div className="dgm-b scroll">
-                        <DiagramFor system={s} />
-                      </div>
-                      <div className="dgm-f">{s.caption}</div>
+                    <div className="dgm-b scroll">
+                      <DiagramFor system={s} />
                     </div>
-                  )}
+                    <div className="dgm-f">{s.caption}</div>
+                  </div>
                 </div>
+
+                {/* The payment lifecycle is the detail that earns the payments
+                    claim, so it sits under that card rather than in the hero. */}
+                {s.states && (
+                  <div className="sys-states">
+                    <p className="lbl" style={{ marginBottom: '.7rem' }}>
+                      Transaction lifecycle · every state is owned
+                    </p>
+                    <div className="states">
+                      {TX_STATES.map((st) => (
+                        <div className="state" key={st.name}>
+                          <span className="d" style={{ background: st.dot }} />
+                          <span className="n">{st.name}</span>
+                          <span className={`v ${st.tone}`}>{st.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="desc" style={{ fontSize: '.82rem' }}>
+                      {s.note}
+                    </p>
+                  </div>
+                )}
               </article>
             ))}
 
@@ -253,8 +328,51 @@ export default function App() {
               ))}
             </div>
 
+            {/* The AI feature a visitor can inspect for themselves. Sits with the
+                built work, not in a "technologies" list, because that's what it is. */}
+            <div className="showcase aiproof">
+              <div>
+                <p className="lbl">{AI_PROOF.label}</p>
+                <h3>{AI_PROOF.title}</h3>
+                <p className="body">{AI_PROOF.body}</p>
+                <p className="stack">{AI_PROOF.stack}</p>
+                <div className="cta" style={{ marginTop: '1.2rem' }}>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => window.dispatchEvent(new CustomEvent('open-chat'))}
+                  >
+                    Ask it something
+                  </button>
+                  <a className="btn ghost" href="#/lab/extract">
+                    Try the extraction demo
+                  </a>
+                </div>
+              </div>
+              <ul>
+                {AI_PROOF.points.map((p) => <li key={p}>{p}</li>)}
+              </ul>
+            </div>
+
+            {/* The one piece of work that can be shown rather than described —
+                so it sits directly under the ones that can't. */}
+            <div className="showcase">
+              <div>
+                <p className="lbl">{SHOWCASE.label}</p>
+                <h3>{SHOWCASE.title}</h3>
+                <p className="body">{SHOWCASE.body}</p>
+                <p className="stack">{SHOWCASE.stack}</p>
+                <div className="cta" style={{ marginTop: '1.2rem' }}>
+                  <a href={`#/case/${SHOWCASE.slug}`} className="btn">Read the case study</a>
+                </div>
+              </div>
+              <ul>
+                {SHOWCASE.points.map((p) => <li key={p}>{p}</li>)}
+              </ul>
+            </div>
+
             {/* the general case, stated after the specific proof */}
-            <div className="catchall">
+            <div className="catchall" style={{ marginTop: '1.15rem' }}>
               <div>
                 <p className="lbl">Anything else</p>
                 <h3>{CATCH_ALL.heading}</h3>
@@ -287,11 +405,26 @@ export default function App() {
               {PHASES.map((p) => (
                 <div className="step" key={p.key}>
                   <span className="k">{p.key}</span>
-                  <h4>{p.title}</h4>
+                  <h3>{p.title}</h3>
                   <p>{p.body}</p>
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* ── outcomes ─────────────────────────────────────────────── */}
+        {/* Stands in for testimonials until there are real ones. Every line here
+            restates work described above rather than adding a new claim. */}
+        <section className="rule">
+          <div className="wrap">
+            <div className="sec-h">
+              <h2>{OUTCOMES.heading}</h2>
+              <p>{OUTCOMES.body}</p>
+            </div>
+            <ul className="outcomes">
+              {OUTCOMES.lines.map((l) => <li key={l}>{l}</li>)}
+            </ul>
           </div>
         </section>
 
@@ -305,9 +438,10 @@ export default function App() {
                   Tell me what&rsquo;s <span>breaking</span>, or what you need built.
                 </h2>
                 <p>
-                  If it involves payments, a vendor integration, or a system that has to stay
-                  consistent under load, it&rsquo;s probably work I&rsquo;ve already done a
-                  version of. A first call is thirty minutes and costs nothing.
+                  A web app, an internal tool, an integration between systems that
+                  don&rsquo;t agree, automation over work someone is doing by hand — if it
+                  has to stay correct under load, it&rsquo;s probably work I&rsquo;ve already
+                  done a version of. A first call is thirty minutes and costs nothing.
                 </p>
               </div>
 
@@ -358,19 +492,23 @@ export default function App() {
           </div>
         </section>
       </main>
+      )}
 
       <footer>
         <div className="wrap">
-          <span>ihtisham.ali — payments &amp; integration engineering</span>
+          <span>ihtisham.ali — software that holds up in production</span>
           <span>
             <a href={CONTACT.github} target="_blank" rel="noopener noreferrer">GitHub</a>
             {' · '}
             <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            {' · '}
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">CV</a>
           </span>
         </div>
       </footer>
 
       <Chat />
+      <Analytics />
     </>
   );
 }

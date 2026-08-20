@@ -7,7 +7,7 @@
 const MODEL = 'gemini-2.5-flash';
 
 const BIO = `
-Ihtisham Ali — software engineer (3.5+ yrs) at Meraki-IT Solution, based in Islamabad, Pakistan, working remotely on production systems for a large South African hotel group.
+Ihtisham Ali — independent software engineer (3.5+ yrs), based in Islamabad, Pakistan, working remotely. Most of his production experience comes from systems built for a large South African hotel group.
 
 Domain: hospitality technology — property management system (PMS) integrations, payments, guest-facing apps, and operational tooling.
 
@@ -22,7 +22,7 @@ What he actually builds:
 Technical range: .NET / C#, React, Next.js, TypeScript, Node.js, Python, SQL Server & MySQL, Entity Framework, Azure (Functions, Service Bus, Blob Storage, Cognitive Services, DevOps pipelines), SignalR, Socket.io, Hangfire, REST API design, Chrome extensions (MV3), LLM/AI integration.
 Working style: owns features end-to-end, code review, agile sprints, cross-functional work with product and QA.
 
-Availability: open to full-time roles and freelance contracts.
+Availability: available for freelance and contract work, taking a limited number of projects at a time. If asked about full-time employment, say he is focused on contract work.
 Email: ihtisham938@gmail.com
 GitHub: https://github.com/ihtisham938
 LinkedIn: https://www.linkedin.com/in/ihtisham-ali-29b1101b5/
@@ -39,6 +39,17 @@ ${BIO}`,
 
   review: `You are a senior software engineer doing a thorough code review. Analyse the code for bugs, security issues, performance problems, and style. Return structured feedback under these headings: **Issues Found**, **Improvements**, **Verdict** (Good / Needs Work / Major Issues). Be direct and specific. If the input is not code, say so briefly.`,
 
+  extract: `You extract structured data from documents. Return ONLY a JSON object — no prose, no markdown fence — in exactly this shape:
+
+{"docType":"invoice|booking|receipt|other","fields":[{"key":"snake_case_name","label":"Human label","value":"extracted value or null","confidence":0.0,"evidence":"exact substring copied from the document, or null"}],"notes":"one short sentence, or an empty string"}
+
+Rules, in order of importance:
+1. evidence MUST be copied character-for-character from the document. Do not normalise, reformat, or tidy it. If you cannot quote it verbatim, set both value and evidence to null and confidence to 0.
+2. Never infer, complete, or calculate a value that is not written in the document. A field that is absent must come back null — that is a correct answer, not a failure.
+3. confidence is your own estimate that the value is correct AND complete, between 0 and 1.
+4. Return between 4 and 12 fields — whatever the document genuinely supports.
+5. Output raw JSON and nothing else.`,
+
   intro: `Write a short (3-4 sentence) professional introduction email from Ihtisham Ali to the company or project the user describes. Ground it in the profile below — pick the genuinely relevant experience rather than listing everything. Tone: confident, not arrogant. No invented metrics or claims. End with availability for a call, signed off as Ihtisham Ali.
 
 ${BIO}`,
@@ -47,7 +58,12 @@ ${BIO}`,
 // ── Rate limiting (per IP, per mode, rolling hour) ──────────────────────────
 // In-memory: resets on cold start. Enough to stop casual abuse of the quota;
 // swap for Upstash/Redis if this ever needs to hold across instances.
-const LIMITS = { chat: 20, explain: 10, stack: 10, review: 10, intro: 5 };
+const LIMITS = { chat: 20, explain: 10, stack: 10, review: 10, intro: 5, extract: 8 };
+
+// Extraction returns a field per line with a quote attached, so it needs more
+// room than a chat turn. Everything else stays cheap.
+const MAX_TOKENS = { extract: 2048 };
+const DEFAULT_MAX_TOKENS = 1024;
 const hits = new Map();
 
 function rateLimit(ip, mode) {
@@ -121,7 +137,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           system_instruction: { parts: [{ text: system }] },
           contents: trimmed,
-          generationConfig: { maxOutputTokens: 1024 },
+          generationConfig: { maxOutputTokens: MAX_TOKENS[mode] ?? DEFAULT_MAX_TOKENS },
         }),
       }
     );

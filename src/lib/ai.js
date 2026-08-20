@@ -4,11 +4,15 @@
 // also owns the system prompts and the enforced rate limit. The counter below is
 // a courtesy only: it drives the "N left" badge and avoids pointless round-trips.
 
-const DAY = 86_400_000;
-export const CHAT_MAX = 10;
+// Mirrors the server limit in api/gemini.js (20 per IP, rolling hour). These two
+// numbers have to agree — the UI printing a different allowance than the server
+// enforces is how you get a visitor cut off mid-question with "9 left".
+const HOUR = 3_600_000;
+export const CHAT_MAX = 20;
+export const EXTRACT_MAX = 8;
 
 export function rlGet(key) {
-  const fresh = () => ({ count: 0, resetAt: Date.now() + DAY });
+  const fresh = () => ({ count: 0, resetAt: Date.now() + HOUR });
   try {
     const raw = localStorage.getItem(`rl_${key}`);
     if (!raw) return fresh();

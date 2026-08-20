@@ -18,17 +18,20 @@ export const CONTACT = {
   based: 'Islamabad, remote',
 };
 
+// Four figures directly under the hero, so they have to argue the same case it
+// does. Previously two of the four were payment figures, which pulled the whole
+// page back to a specialism the hero had deliberately widened out of.
 export const METRICS = [
   {
-    label: 'Gateways, one interface',
-    figure: '4',
-    tone: 'c1',
-    sub: 'PayU · Ozow · PayFlex · Turnstay',
+    label: 'Pipeline stages, independent',
+    figure: '5',
+    tone: 'c2',
+    sub: 'Call audio to structured data, each stage failing alone',
   },
   {
     label: 'Legacy consolidated',
     figure: '49→1',
-    tone: 'c2',
+    tone: 'c1',
     sub: 'A sprawling solution rebuilt as vertical slices',
   },
   {
@@ -73,15 +76,23 @@ export const STACK = [
 // Framed as the client's problem, not my job title.
 export const SERVICES = [
   {
-    tag: '01 · Payments',
-    title: 'Payment platforms',
-    body: 'Hosted checkout, gateway abstraction, virtual cards, and the finance-side reconciliation that makes month-end boring again.',
-    points: ['Multi-gateway routing', 'Retry & expiry semantics', 'Reconciliation + audit trail'],
-    accent: '#3aa8f0',
-    width: '34%',
+    tag: '01 · Automation & AI',
+    title: 'Manual work, removed',
+    body: 'Ops work a person is doing by hand. Speech-to-insight pipelines, document and ID capture, LLMs wired into a product where they actually pay for themselves, and scheduled jobs that close the loop.',
+    points: ['Speech → structured insight', 'OCR & document capture', 'LLM features in production'],
+    accent: '#a78bfa',
+    width: '68%',
   },
   {
-    tag: '02 · Integration',
+    tag: '02 · Product',
+    title: 'Full-stack web apps',
+    body: 'The whole thing, not a layer of it: .NET APIs behind Next.js and React front ends, with the auth, roles and admin tooling a real business needs on day one.',
+    points: ['.NET + Next.js end to end', 'Azure AD / MSAL auth', 'Admin & finance portals'],
+    accent: '#3aa8f0',
+    width: '62%',
+  },
+  {
+    tag: '03 · Integration',
     title: 'System integration',
     body: 'Two systems that refuse to talk to each other. PMS and CRM bridges, legacy SOAP to modern REST, event-driven with deduplication and ordering so one slow vendor cannot stall the rest.',
     points: ['Vendor migrations', 'Idempotent messaging', 'Multi-tenant credentials'],
@@ -89,36 +100,28 @@ export const SERVICES = [
     width: '52%',
   },
   {
-    tag: '03 · Product',
-    title: 'Full-stack web apps',
-    body: 'The whole thing, not a layer of it: .NET APIs behind Next.js and React front ends, with the auth, roles and admin tooling a real business needs on day one.',
-    points: ['.NET + Next.js end to end', 'Azure AD / MSAL auth', 'Admin & finance portals'],
+    tag: '04 · Payments',
+    title: 'Payment platforms',
+    body: 'Hosted checkout, gateway abstraction, virtual cards, and the finance-side reconciliation that makes month-end boring again.',
+    points: ['Multi-gateway routing', 'Retry & expiry semantics', 'Reconciliation + audit trail'],
     accent: '#3aa8f0',
-    width: '68%',
+    width: '44%',
   },
   {
-    tag: '04 · Legacy',
+    tag: '05 · Legacy',
     title: 'Modernisation',
     body: 'The system nobody wants to touch. I rebuild it incrementally, in vertical slices, while the old one keeps running — no big-bang cutover, no frozen roadmap.',
     points: ['Strangler-style rebuilds', 'Clean architecture', 'Zero-downtime migration'],
     accent: '#e8734a',
-    width: '44%',
+    width: '38%',
   },
   {
-    tag: '05 · Real-time',
+    tag: '06 · Real-time',
     title: 'Live systems & alerting',
     body: 'When someone has to know within a second. Kiosk-to-staff sync, live dashboards, and order alerting with acknowledgement so a missed order is impossible.',
     points: ['SignalR / Socket.io', 'Ack + dedupe semantics', 'Health & ops dashboards'],
     accent: '#2fd39b',
     width: '26%',
-  },
-  {
-    tag: '06 · Automation & AI',
-    title: 'Manual work, removed',
-    body: 'Ops work a person is doing by hand. Speech-to-insight pipelines, document and ID capture, review-to-ticket automation, scheduled jobs that close the loop.',
-    points: ['Speech → structured insight', 'OCR & document capture', 'Third-party API automation'],
-    accent: '#a78bfa',
-    width: '38%',
   },
 ];
 
@@ -132,6 +135,21 @@ export const TX_STATES = [
 
 export const SYSTEMS = [
   {
+    id: 'pipeline',
+    chips: [
+      { text: 'Applied AI', kind: 'on' },
+      { text: 'In production', kind: 'live' },
+    ],
+    title: 'Call audio into structured operational insight',
+    desc: 'A production pipeline that ingests call-centre audio, transcribes it, analyses it for topic and intent, categorises the result and stores it. Five discrete stages, so each scales and fails independently. Before committing to a speech model I built a separate harness to benchmark the options on real call audio, rather than picking one off a blog post.',
+    stack: 'Azure Cognitive Services · Functions · Whisper · .NET 8 · Blob Storage',
+    visual: 'pipeline',
+    caseSlug: 'speech-benchmark',
+    diagramLabel: 'Five stages · independent failure',
+    diagramTag: { text: 'benchmarked', tone: 'ok' },
+    caption: 'A failure costs one stage, not the whole run.',
+  },
+  {
     id: 'payments',
     chips: [
       { text: 'Payments', kind: 'on' },
@@ -140,7 +158,13 @@ export const SYSTEMS = [
     title: 'Card payments across four gateways, one abstraction',
     desc: 'Hosted card-payment pages for guests plus a finance and admin portal for reconciliation and reporting. Every gateway sits behind one internal payment interface, so onboarding a fifth provider is an implementation, not a rewrite. Background jobs retry and expire orphaned payments instead of leaving money in an unknown state.',
     stack: '.NET Core · Hangfire · Azure AD · SQL Server · React',
-    visual: 'states',
+    visual: 'payments',
+    states: true,
+    diagramLabel: 'Payment flow · one of four gateways',
+    diagramTag: { text: 'live', tone: 'c1' },
+    caption:
+      'Gateways sit behind one internal interface — adding a fifth is a client '
+      + 'implementation, not a rewrite.',
     note: 'No transaction is allowed to end in an undefined state. That single rule is most of what separates a payment integration from a payment platform.',
   },
   {
@@ -156,20 +180,6 @@ export const SYSTEMS = [
     diagramLabel: 'Before → after',
     diagramTag: { text: 'event-driven', tone: 'c2' },
     caption: "One slow third party can never sit inside another integration's request path.",
-  },
-  {
-    id: 'pipeline',
-    chips: [
-      { text: 'Applied AI', kind: 'on' },
-      { text: 'In production', kind: 'live' },
-    ],
-    title: 'Call audio into structured operational insight',
-    desc: 'A production pipeline that ingests call-centre audio, transcribes it, analyses it for topic and intent, categorises the result and stores it. Five discrete stages, so each scales and fails independently. Before committing to a speech model I built a separate harness to benchmark the options on real call audio, rather than picking one off a blog post.',
-    stack: 'Azure Cognitive Services · Functions · Whisper · .NET 8 · Blob Storage',
-    visual: 'pipeline',
-    diagramLabel: 'Five stages · independent failure',
-    diagramTag: { text: 'benchmarked', tone: 'ok' },
-    caption: 'A failure costs one stage, not the whole run.',
   },
 ];
 
@@ -217,6 +227,465 @@ export const CATCH_ALL = {
     'Browser extensions',
     'Third-party integrations',
     'Rescue & handover projects',
+  ],
+};
+
+// The one piece of work on this page that isn't client-owned — so it's the only
+// one where the actual interface can be shown and clicked. Placed directly
+// after the client systems, which deliberately show architecture only.
+export const SHOWCASE = {
+  slug: 'portfolio-analytics',
+  label: 'Own work · public demo',
+  title: 'Something you can actually open',
+  body:
+    'Everything above is client-owned, so it shows architecture and nothing else. '
+    + 'This one is mine end to end, built on synthetic data, so the whole interface is '
+    + 'public — a portfolio reporting dashboard for wealth managers and their clients.',
+  points: [
+    'Charts are hand-rolled SVG — no charting library',
+    'Colour palette validated for contrast and colour-blindness',
+    'Every figure derives from a single price series, so nothing disagrees',
+  ],
+  stack: 'React · Vite · Tailwind · SVG',
+};
+
+// ── Extraction demo ────────────────────────────────────────────────────────
+// Every document below is invented. Names, companies, amounts, account numbers
+// and reference codes are all fictional — nothing here comes from client data,
+// and nothing should, because this text is sent to a third-party model.
+export const SAMPLE_DOCS = [
+  {
+    key: 'invoice',
+    label: 'Supplier invoice',
+    body: `NORTHWIND SUPPLIES (PTY) LTD
+14 Loop Street, Cape Town, 8001
+VAT reg: 4120199887
+
+INVOICE  INV-2026-0417
+Issued: 14 August 2026
+Due: 13 September 2026
+
+Bill to:
+Harbourview Hotels
+PO Box 3391, Sea Point, 8005
+Attn: Accounts Payable
+
+Description                   Qty    Unit       Total
+Linen service, August           1    R 18,400   R 18,400
+Replacement towels (bulk)     120    R 62       R 7,440
+Delivery surcharge              1    R 350      R 350
+
+Subtotal                                        R 26,190.00
+VAT @ 15%                                       R 3,928.50
+Total due                                       R 30,118.50
+
+Banking: Standard Bank, acct 0271 4499, branch 025009
+Payment reference: HV-INV-0417`,
+  },
+  {
+    key: 'booking',
+    label: 'Booking confirmation',
+    body: `BOOKING CONFIRMED — reference BKG-7Y2QW4
+
+Guest: Ms N. Dlamini
+Email: n.dlamini@example.com
+Phone: +27 82 555 0143
+
+Property: Table Bay Lodge — Room 214, Sea-facing King
+Check-in:  Fri 2 October 2026, from 14:00
+Check-out: Mon 5 October 2026, by 10:00
+Nights: 3     Adults: 2     Children: 0
+
+Rate plan: Flexible, bed & breakfast
+Nightly rate: R 3,250
+Total: R 9,750 (incl. VAT)
+Deposit paid: R 2,000 on 18 August 2026
+Balance due on arrival: R 7,750
+
+Cancellation: free until 48 hours before check-in.`,
+  },
+  {
+    key: 'grn',
+    label: 'Goods received (messy)',
+    body: `GOODS RECEIVED NOTE
+
+GRN no:
+Received at: Kitchen store, Block C
+Date: 11/08/26          Time: 06:45
+
+Supplier: Cape Fresh Produce
+Driver: J. Meyer          Vehicle: CA 449-112
+
+Items:
+- Tomatoes, 4 crates - accepted
+- Baby spinach, 6 kg - accepted
+- Lemons, 2 crates - REJECTED (soft, returned with driver)
+
+Temperature on arrival: 6.2 C
+Checked by: signature illegible
+PO reference: not supplied`,
+  },
+];
+
+// The demo page argues a method, so the copy has to carry the method — the
+// extraction itself is the least interesting thing on the page.
+export const LAB = {
+  label: 'Own work · live demo',
+  title: 'Document in, checked data out',
+  lede:
+    'Reading an invoice with an LLM is a weekend project. Trusting the result '
+    + 'enough to post it to a ledger is the actual work. This demo does the second '
+    + 'thing, and shows you the machinery.',
+  intro: [
+    'Pick one of the three documents, or paste your own text, and extract it. The '
+    + 'third document is deliberately messy — blank fields, an illegible signature, '
+    + 'a missing reference — because that is what the post tray actually looks like.',
+    'What comes back is not rendered until it has been checked. Every field has to '
+    + 'arrive with a verbatim quote from the document, and that quote has to be '
+    + 'findable in the text you sent. Anything that fails is shown as unverified '
+    + 'rather than quietly presented as fact.',
+  ],
+  guarantees: [
+    ['Evidence or nothing', 'Each value carries the exact substring it came from, and '
+      + 'the browser confirms that substring really is in the document. A confident '
+      + 'invention has nowhere to hide.'],
+    ['Schema before render', 'The response is parsed and validated against a fixed '
+      + 'shape first. A malformed reply produces a visible rejection, not a '
+      + 'half-filled form.'],
+    ['Absence is an answer', 'A field that is not in the document comes back empty. '
+      + 'Most of the cost of a bad extraction pipeline is a plausible guess in a '
+      + 'field nobody re-reads.'],
+    ['The key stays server-side', 'The page calls my own endpoint, which holds the '
+      + 'key, owns the prompt, and rate-limits by IP. The browser never sees any of it.'],
+  ],
+  limits: [
+    'It reads text, not scans. A real deployment puts OCR in front of this, which is '
+    + 'its own accuracy problem and its own budget.',
+    'Confidence is the model reporting on itself. It is useful for triage and for '
+    + 'routing to a human, and it is not a calibrated probability.',
+    'One model, one pass. Production extraction at volume is worth doing as a cheap '
+    + 'first pass with a stricter second pass on anything that fails the check.',
+    'Send it invented text only. It goes to a third-party model, so the samples here '
+    + 'are fictional and yours should be too.',
+  ],
+  closing:
+    'The demo is small on purpose. What it is meant to show is the shape: a model in '
+    + 'the middle, and checks on both sides of it that decide whether anyone is '
+    + 'allowed to believe the answer.',
+};
+
+// The AI feature on this page is the only one a visitor can inspect for
+// themselves, so it's stated as build decisions rather than as a claim about AI.
+export const AI_PROOF = {
+  label: 'Live on this page',
+  title: 'The assistant in the corner is mine',
+  body:
+    'It answers from a fixed profile of my actual work. More to the point, it is '
+    + 'built the way I would build an LLM feature for a client — not the way a demo '
+    + 'gets built. Everything below is verifiable from the network tab.',
+  points: [
+    'API key never reaches the browser — server-side proxy',
+    'Client sends a mode, never a prompt — allowlist lives server-side',
+    'Per-IP, per-mode rate limit, so it cannot be farmed as a free LLM',
+    'Grounded on a fixed profile — it says so when it does not know',
+  ],
+  stack: 'Gemini 2.5 Flash · Vercel serverless function · no key in the bundle',
+};
+
+export const CASE_STUDIES = {
+  // The argument here is method, not product: how a model got chosen. Deliberately
+  // carries no measured figures — the numbers belong to a client's audio, and a
+  // benchmark quoted without its dataset is exactly the thing this case rejects.
+  'speech-benchmark': {
+    slug: 'speech-benchmark',
+    chips: [
+      { text: 'Applied AI', kind: 'on' },
+      { text: 'In production', kind: 'live' },
+    ],
+    title: 'Choosing a speech model on evidence, not on a blog post',
+    lede:
+      'A call-analytics pipeline is only ever as good as its transcript. Before '
+      + 'committing to one, I built a harness to measure the candidates on the audio '
+      + 'the system would actually see.',
+    meta: [
+      ['Role', 'Design & build, end to end'],
+      ['Domain', 'Call-centre operations'],
+      ['Stack', 'Azure Cognitive Services · Whisper · Azure Functions · .NET 8'],
+      ['Client work', 'Architecture and method only'],
+    ],
+    liveUrl: '',
+    githubUrl: '',
+
+    briefLabel: 'The problem',
+    briefTitle: 'Why the default answer was not good enough',
+    brief: [
+      'The pipeline ingests call-centre audio, transcribes it, analyses it for topic '
+      + 'and intent, categorises the result and stores it. Every stage after the first '
+      + 'consumes the transcript, so a transcription error does not stay a transcription '
+      + 'error — it becomes a wrong topic, a wrong category, and a number in a report '
+      + 'that nobody can trace back.',
+      'The obvious move is to pick whichever model the internet currently rates highest. '
+      + 'The problem is that published benchmarks are run on clean, read speech. This '
+      + 'system was going to see the opposite: real call-centre audio, telephony '
+      + 'bandwidth, background noise, accents the published sets barely cover, and two '
+      + 'people talking over each other. A leaderboard position earned on audiobooks '
+      + 'predicts very little about that.',
+      "So the choice needed evidence from this audio, not from someone else's.",
+    ],
+
+    structure: {
+      visual: 'pipeline',
+      lbl: 'Method',
+      h2: 'A harness, then a decision',
+      body:
+        'The harness was a throwaway — its only job was to make the comparison fair '
+        + 'and repeatable, so the decision could be defended later and revisited when '
+        + 'the models moved.',
+      diagramLabel: 'The pipeline the transcript feeds',
+      diagramTag: 'five stages',
+      caption: 'Everything downstream of stage two inherits whatever the transcript got wrong.',
+      items: [
+        ['Take a real sample', 'Calls representative of production — noisy, accented, '
+          + 'overlapping, not the easy ones.'],
+        ['Run every candidate over identical input', 'Same files, same order, same '
+          + 'preprocessing, so the only variable is the model.'],
+        ['Score on what the pipeline needs', 'Not just word accuracy — the terms that '
+          + 'drive categorisation are worth more than the filler around them.'],
+        ['Weigh the operational side', 'Cost per hour of audio, latency, throughput '
+          + 'limits, and what happens on the day a model is deprecated.'],
+      ],
+    },
+
+    decisionsTitle: 'The calls worth explaining',
+    decisions: [
+      {
+        k: '01',
+        title: 'Build a harness rather than trust the leaderboard',
+        tension:
+          'A harness is a day of work that ships nothing to the user, on a decision '
+          + 'that feels like it should take an afternoon of reading.',
+        did: 'Built it anyway, and ran the candidates over the same real call audio.',
+        why:
+          'The transcript is an input to four downstream stages. Getting it wrong is '
+          + 'not one bug, it is a slow bias in every report the system produces — the '
+          + 'kind nobody notices for months.',
+      },
+      {
+        k: '02',
+        title: 'Score on domain terms, not on average accuracy',
+        tension:
+          'Word error rate is one clean number, and a single number is much easier to '
+          + 'take to a decision.',
+        did: 'Weighted the words that actually drive topic and intent categorisation.',
+        why:
+          'A model can lose on average and still be better at exactly the words this '
+          + 'system routes on. Average accuracy hides that completely.',
+      },
+      {
+        k: '03',
+        title: 'Treat cost and latency as first-class criteria',
+        tension:
+          'The most accurate model is the easy thing to argue for in a demo.',
+        did: 'Scored accuracy, cost per hour of audio and latency together.',
+        why:
+          'This runs over every call, every day, indefinitely. A few points of accuracy '
+          + 'is not worth a bill that makes the feature the first thing cut at the next '
+          + 'budget review.',
+      },
+      {
+        k: '04',
+        title: 'Keep transcription behind a boundary',
+        tension:
+          'Calling the chosen SDK directly from the stage that needs it is less code.',
+        did: 'Put transcription behind its own stage and its own interface.',
+        why:
+          "The benchmark answers today's question. Speech models move fast, so the "
+          + 'result has a shelf life — swapping the engine had to be a stage change, '
+          + 'not a pipeline rewrite.',
+      },
+    ],
+
+    bugsLabel: 'What the harness caught',
+    bugsTitle: 'The things that would not have shown up any other way',
+    bugsBody:
+      'Both were visible only because the comparison ran on real audio rather than on '
+      + 'a published test set.',
+    bugs: [
+      {
+        title: 'Average accuracy and useful accuracy disagreed',
+        body:
+          'Ranking the candidates by overall word accuracy and ranking them by accuracy '
+          + 'on the terms that drive categorisation did not produce the same order. '
+          + 'Optimising for the headline number would have quietly made the downstream '
+          + 'classification worse.',
+      },
+      {
+        title: 'The hard audio is not the average audio',
+        body:
+          'Accented and overlapping speech degraded the candidates by different amounts '
+          + '— a gap that is invisible on a clean sample, and exactly the audio the '
+          + 'system sees most of on a busy day.',
+      },
+    ],
+
+    limitsTitle: 'What this does not claim',
+    limits: [
+      'The result is specific to this audio and this domain. Run the same harness on '
+      + 'different calls and the winner can legitimately change.',
+      'It is a decision from a point in time. Speech models move quickly enough that '
+      + 'the honest lifespan of a benchmark like this is months, not years.',
+      "No figures are published here. The measurements were taken on a client's call "
+      + 'audio, and a benchmark number without its dataset is the thing this whole '
+      + 'exercise exists to avoid.',
+      'Transcription quality was the question. Diarisation and redaction were scoped '
+      + 'separately.',
+    ],
+
+    closing:
+      'Any competent engineer can wire up a speech API. The part worth paying for is '
+      + 'knowing which one to wire up, and being able to show why.',
+  },
+
+  'portfolio-analytics': {
+    slug: 'portfolio-analytics',
+    chips: [
+      { text: 'Data viz', kind: 'on' },
+      { text: 'Public demo', kind: 'live' },
+    ],
+    title: 'A portfolio reporting dashboard, built to be read',
+    lede:
+      'Valuation, benchmark comparison, allocation and a full holdings book — for '
+      + 'wealth managers and the clients who read their statements.',
+    meta: [
+      ['Role', 'Design & build, end to end'],
+      ['Domain', 'Wealth & asset management'],
+      ['Stack', 'React · Vite · Tailwind · hand-rolled SVG'],
+      ['Data', 'Entirely synthetic'],
+    ],
+    liveUrl: '',
+    githubUrl: '',
+
+    brief: [
+      'Portfolio reporting tools tend to fail in one of two directions. Either they show '
+      + 'everything at once — a wall of numbers with no hierarchy, where finding the one figure '
+      + 'you came for takes a minute — or they simplify so hard that a client cannot answer a '
+      + 'follow-up question without emailing their manager.',
+      'I work on financial systems, so this is a problem I watch people have. I wanted a '
+      + 'reference build I could show without touching a client’s data or their interface, '
+      + 'so every company, instrument and price in it is invented.',
+    ],
+
+    structure: {
+      visual: 'dashboard',
+      lbl: 'Structure',
+      h2: 'Built around a reading order',
+      body:
+        'The layout answers four questions in the order people actually ask them. The '
+        + 'first two are above the fold; the detail waits until it is wanted.',
+      diagramLabel: 'Layout · numbered in reading order',
+      diagramTag: 'own work',
+      caption: 'Everything above the holdings table is answerable in about three seconds.',
+      items: [
+        ['What is it worth', 'One hero figure, and how it moved over the selected period.'],
+        ['Did it beat the index', 'A single line against its benchmark, on a single axis.'],
+        ['What is it made of', 'Allocation by asset class, then exposure by sector.'],
+        ['Line by line', 'The full sortable holdings table, for the follow-up question.'],
+      ],
+    },
+
+    decisions: [
+      {
+        k: 'DECISION 01',
+        title: 'No charting library',
+        tension: 'Recharts would have had this on screen in an afternoon.',
+        did: 'Hand-rolled SVG for every chart.',
+        why:
+          'Every visual decision that follows — mark thickness, the gaps between stacked '
+          + 'segments, how the crosshair snaps, where a label is allowed to sit — would '
+          + 'otherwise be a fight with someone else’s defaults. It also keeps the whole '
+          + 'app at 56 kB gzipped, most of which is React.',
+      },
+      {
+        k: 'DECISION 02',
+        title: 'The colours are validated, not chosen by eye',
+        tension: '"These look different enough" is how unreadable charts get shipped.',
+        did: 'Five categorical colours run through a contrast and colour-blindness validator, in both themes.',
+        why:
+          'Each clears a lightness band, a chroma floor and a colour-blind separation '
+          + 'threshold. Three of the light-mode hues fall below 3:1 against the background — '
+          + 'rather than swap them, every chart using them carries a visible label and figure, '
+          + 'so colour never carries meaning alone.',
+      },
+      {
+        k: 'DECISION 03',
+        title: 'One axis, always',
+        tension: 'Portfolio and benchmark are different magnitudes. The tempting fix is a second y-axis.',
+        did: 'Rebase the benchmark to the portfolio’s opening value for the selected range.',
+        why:
+          'A dual-axis chart lets you slide two scales against each other until they tell '
+          + 'whatever story you want. The alignment is arbitrary, so the chart invents a '
+          + 'correlation the data does not contain.',
+      },
+      {
+        k: 'DECISION 04',
+        title: 'Everything derives from one source',
+        tension: 'Faked dashboards fake each number separately, and stop reconciling the moment you touch a filter.',
+        did: 'A daily price series per holding. Nothing else is authored.',
+        why:
+          'Totals, weights, allocation, sector exposure, daily moves and period returns are all '
+          + 'computed from those series. Change the range or the mandate and every figure still '
+          + 'adds up — which is the entire job of a reporting tool.',
+      },
+    ],
+
+    bugs: [
+      {
+        title: 'The benchmark was quietly lying',
+        body:
+          'I first modelled the benchmark as its own random walk running alongside the '
+          + 'portfolio. Two independent random walks drift apart without limit, and over three '
+          + 'years mine had the portfolio finishing 18 percentage points ahead of its index — a '
+          + 'number no real mandate would ever show. I rewrote it to model the active return '
+          + 'instead: a small alpha plus tracking error, applied to the portfolio’s own '
+          + 'path. The two lines now move together the way a portfolio and its benchmark '
+          + 'actually do.',
+      },
+      {
+        title: 'The page scrolled sideways on a phone',
+        body:
+          'The holdings table sits in its own horizontally-scrolling box, so it should never '
+          + 'have affected the page. But grid items default to min-width:auto, which let the '
+          + 'table’s intrinsic width stretch its column and push the whole document to '
+          + '804px on a 375px screen. One line of CSS — and the kind of thing that only shows '
+          + 'up if you actually open it on a phone.',
+      },
+    ],
+
+    limits: [
+      'Holdings are static — no rebalancing, contributions or withdrawals, so weights drift from target the way an unmanaged book would.',
+      'Mandates are modelled as a tilt on holding weights rather than genuinely separate portfolios.',
+      'No fee, tax or corporate-action handling.',
+    ],
+
+    closing:
+      'The reason this one is worth showing is not the charts. It is that the numbers '
+      + 'reconcile under every filter — which is the part clients notice only when it fails.',
+  },
+};
+
+// No testimonials yet, so this band carries the trust instead. Every line has to
+// be traceable to something on this page — these are restatements of shipped
+// work, not claims that exist only here.
+export const OUTCOMES = {
+  heading: 'What that has actually produced',
+  body:
+    'No logos and no testimonials on this page yet — I would rather point at the '
+    + 'work. Each of these is a restatement of a system described above.',
+  lines: [
+    'A payment platform live for four years, still maintained by the person who built it.',
+    'Four gateways behind one internal interface — a fifth is an implementation, not a rewrite.',
+    'A 49-project legacy solution being rebuilt as one platform, with no big-bang cutover.',
+    'A speech model chosen on measured evidence from real call audio, not a vendor benchmark.',
   ],
 };
 

@@ -4,7 +4,7 @@ import { callAI, rlGet, rlBump, CHAT_MAX } from '../lib/ai.js';
 const GREET = {
   role: 'assistant',
   content:
-    "Ask me anything about the work — payment integrations, the PMS migration, how an engagement runs. I answer from Ihtisham's actual project history.",
+    "Ask me anything about the work — what he builds, how an engagement runs, whether he has taken on something like your problem before. I answer from Ihtisham's actual project history.",
   local: true,
 };
 
@@ -29,6 +29,14 @@ export default function Chat() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  // The proof panel further up the page opens the chat, so the claim it makes
+  // and the thing that backs it are one click apart.
+  useEffect(() => {
+    const openIt = () => setOpen(true);
+    window.addEventListener('open-chat', openIt);
+    return () => window.removeEventListener('open-chat', openIt);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
@@ -45,10 +53,11 @@ export default function Chat() {
     setMsgs(next);
     setInput('');
     setBusy(true);
-    setRl(rlBump('chat'));
 
     try {
       const reply = await callAI('chat', next);
+      // counted only once the call succeeded — a network failure is not a turn
+      setRl(rlBump('chat'));
       setMsgs([...next, { role: 'assistant', content: reply }]);
     } catch (err) {
       setMsgs([...next, { role: 'error', content: err.message }]);
@@ -94,7 +103,7 @@ export default function Chat() {
       </div>
 
       <div className="chat-meta">
-        {depleted ? 'Daily limit reached — email instead' : `${remaining} of ${CHAT_MAX} left today`}
+        {depleted ? 'Hourly limit reached — email instead' : `${remaining} of ${CHAT_MAX} left this hour`}
       </div>
 
       <form className="chat-f" onSubmit={send}>
