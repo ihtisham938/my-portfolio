@@ -153,8 +153,8 @@ export default function App() {
               <div className="x-hero-r" data-r>
                 <Suspense fallback={null}><Scene3D /></Suspense>
                 <p className="x-cap">
-                  Five stages, one pipeline. One fails, four keep moving. Move the pointer to
-                  tilt it, scroll to pull it apart.
+                  Five stages, one pipeline. When one fails, work queues in front of it and the
+                  rest keep moving. Move the pointer to tilt it, scroll to pull it apart.
                 </p>
               </div>
             </div>

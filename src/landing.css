@@ -45,7 +45,27 @@ html { scroll-behavior:smooth; scroll-padding-top:4.8rem; }
 @media (max-width:420px){ .x-brand span:last-child { display:none; } }
 
 /* ── hero ────────────────────────────────────────────────────────────── */
-.x-hero { padding-top:clamp(2rem,4vw,3.2rem); }
+.x-hero { padding-top:clamp(2rem,4vw,3.2rem); position:relative; isolation:isolate; }
+/* backdrop: the light that falls on the object, and drafting registration marks
+   around it — a drawing board, not a glow */
+.x-hero::before, .x-hero::after { content:""; position:absolute; inset:-3.7rem 0 0; z-index:-1; pointer-events:none; }
+.x-hero::before {
+  background:
+    radial-gradient(ellipse 38% 46% at 74% 40%, #1d1d26 0%, #121219 45%, transparent 100%),
+    radial-gradient(ellipse 60% 30% at 74% 78%, #0d0d13 0%, transparent 100%);
+}
+.x-hero::after {
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><path d='M36 31v10M31 36h10' stroke='%2334344a' stroke-width='1'/></svg>");
+  background-position:center top;
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 62% 38%, #000 25%, transparent 78%);
+          mask-image:radial-gradient(ellipse 75% 70% at 62% 38%, #000 25%, transparent 78%);
+  opacity:.8;
+}
+@media (max-width:980px){
+  .x-hero::before { background:radial-gradient(ellipse 80% 32% at 50% 18%, #1b1b24 0%, transparent 100%); }
+  .x-hero::after { -webkit-mask-image:radial-gradient(ellipse 90% 40% at 50% 20%, #000 20%, transparent 80%);
+                           mask-image:radial-gradient(ellipse 90% 40% at 50% 20%, #000 20%, transparent 80%); }
+}
 .x-hero-grid { display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
   gap:clamp(1.5rem,4vw,4rem); align-items:center; }
 @media (max-width:980px){ .x-hero-grid { grid-template-columns:1fr; } .x-hero-r { order:-1; } }
