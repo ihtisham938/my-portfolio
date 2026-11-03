@@ -210,7 +210,7 @@ export default function Extractor() {
             {meta?.docType && <span className="lbl c1">{meta.docType}</span>}
           </div>
 
-          <div className="ext-out">
+          <div className="ext-out" aria-live="polite">
             {!fields && !problems.length && !error && !busy && (
               <p className="ext-empty">
                 Nothing extracted yet. The output pane stays empty until a response
@@ -281,16 +281,16 @@ export default function Extractor() {
       </div>
 
       <div className="ext-actions">
-        <button className="btn" onClick={run} disabled={busy || depleted}>
+        <button type="button" className="btn" onClick={run} disabled={busy || depleted}>
           {busy ? 'Extracting…' : depleted ? 'Limit reached — email instead' : 'Extract fields'}
         </button>
         {fields && (
-          <button className="btn ghost" onClick={() => pick(docKey)}>
+          <button type="button" className="btn ghost" onClick={() => pick(docKey)}>
             Reset
           </button>
         )}
         {!!raw && (
-          <button className="btn ghost" onClick={() => setShowRaw((v) => !v)}>
+          <button type="button" className="btn ghost" onClick={() => setShowRaw((v) => !v)} aria-expanded={showRaw}>
             {showRaw ? 'Hide raw response' : 'Show raw response'}
           </button>
         )}

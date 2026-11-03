@@ -48,9 +48,9 @@ export default function Lab({ slug }) {
             {LAB.guarantees.map(([t, d]) => (
               <div className="decision" key={t}>
                 <h3>{t}</h3>
-                <dl>
-                  <dd>{d}</dd>
-                </dl>
+                {/* The h3 already is the term, so there is nothing for a <dt> to
+                    hold — a <dl> with a lone <dd> is invalid, not just untidy. */}
+                <p className="d">{d}</p>
               </div>
             ))}
           </div>

@@ -17,6 +17,8 @@ export default function Chat() {
 
   const bodyRef = useRef(null);
   const inputRef = useRef(null);
+  const fabRef = useRef(null);
+  const wasOpen = useRef(false);
 
   const remaining = Math.max(0, CHAT_MAX - rl.count);
   const depleted = remaining === 0;
@@ -27,6 +29,12 @@ export default function Chat() {
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
+  }, [open]);
+  /* Closing the panel has to hand focus back to the button that opened it —
+     otherwise a keyboard user is dropped at the top of the document. */
+  useEffect(() => {
+    if (!open && wasOpen.current) fabRef.current?.focus();
+    wasOpen.current = open;
   }, [open]);
 
   // The proof panel further up the page opens the chat, so the claim it makes
@@ -68,8 +76,8 @@ export default function Chat() {
 
   if (!open) {
     return (
-      <button className="chat-fab" onClick={() => setOpen(true)}>
-        <i />
+      <button ref={fabRef} type="button" className="chat-fab" onClick={() => setOpen(true)}>
+        <i aria-hidden="true" />
         Ask about the work
       </button>
     );
@@ -79,12 +87,12 @@ export default function Chat() {
     <div className="chat" role="dialog" aria-label="Ask about the work">
       <div className="chat-h">
         <span className="t">Ask about the work</span>
-        <button onClick={() => setOpen(false)} aria-label="Close">
+        <button type="button" onClick={() => setOpen(false)} aria-label="Close">
           ✕
         </button>
       </div>
 
-      <div className="chat-b" ref={bodyRef}>
+      <div className="chat-b" ref={bodyRef} aria-live="polite" aria-atomic="false">
         {msgs.map((m, i) => (
           <div
             key={i}
@@ -94,7 +102,7 @@ export default function Chat() {
           </div>
         ))}
         {busy && (
-          <div className="msg bot dots">
+          <div className="msg bot dots" role="status" aria-label="Thinking…">
             <span />
             <span />
             <span />
@@ -111,7 +119,10 @@ export default function Chat() {
           ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={depleted ? 'Daily limit reached' : 'How do you handle failed payments?'}
+          name="question"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={depleted ? 'Hourly limit reached — email instead' : 'e.g. How do you handle failed payments?'}
           disabled={busy || depleted}
           aria-label="Your question"
         />

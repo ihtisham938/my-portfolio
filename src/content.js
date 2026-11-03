@@ -78,7 +78,7 @@ export const SERVICES = [
   {
     tag: '01 · Automation & AI',
     title: 'Manual work, removed',
-    body: 'Ops work a person is doing by hand. Speech-to-insight pipelines, document and ID capture, LLMs wired into a product where they actually pay for themselves, and scheduled jobs that close the loop.',
+    body: 'Ops work a person is doing by hand — removed, not documented.',
     points: ['Speech → structured insight', 'OCR & document capture', 'LLM features in production'],
     accent: '#a78bfa',
     width: '68%',
@@ -86,7 +86,7 @@ export const SERVICES = [
   {
     tag: '02 · Product',
     title: 'Full-stack web apps',
-    body: 'The whole thing, not a layer of it: .NET APIs behind Next.js and React front ends, with the auth, roles and admin tooling a real business needs on day one.',
+    body: 'The whole thing, not a layer of it — API, front end, auth, admin.',
     points: ['.NET + Next.js end to end', 'Azure AD / MSAL auth', 'Admin & finance portals'],
     accent: '#3aa8f0',
     width: '62%',
@@ -94,7 +94,7 @@ export const SERVICES = [
   {
     tag: '03 · Integration',
     title: 'System integration',
-    body: 'Two systems that refuse to talk to each other. PMS and CRM bridges, legacy SOAP to modern REST, event-driven with deduplication and ordering so one slow vendor cannot stall the rest.',
+    body: 'Two systems that refuse to talk to each other.',
     points: ['Vendor migrations', 'Idempotent messaging', 'Multi-tenant credentials'],
     accent: '#a78bfa',
     width: '52%',
@@ -102,7 +102,7 @@ export const SERVICES = [
   {
     tag: '04 · Payments',
     title: 'Payment platforms',
-    body: 'Hosted checkout, gateway abstraction, virtual cards, and the finance-side reconciliation that makes month-end boring again.',
+    body: 'Checkout, routing, and the reconciliation that makes month-end boring again.',
     points: ['Multi-gateway routing', 'Retry & expiry semantics', 'Reconciliation + audit trail'],
     accent: '#3aa8f0',
     width: '44%',
@@ -110,7 +110,7 @@ export const SERVICES = [
   {
     tag: '05 · Legacy',
     title: 'Modernisation',
-    body: 'The system nobody wants to touch. I rebuild it incrementally, in vertical slices, while the old one keeps running — no big-bang cutover, no frozen roadmap.',
+    body: 'The system nobody wants to touch — rebuilt while it keeps running.',
     points: ['Strangler-style rebuilds', 'Clean architecture', 'Zero-downtime migration'],
     accent: '#e8734a',
     width: '38%',
@@ -118,7 +118,7 @@ export const SERVICES = [
   {
     tag: '06 · Real-time',
     title: 'Live systems & alerting',
-    body: 'When someone has to know within a second. Kiosk-to-staff sync, live dashboards, and order alerting with acknowledgement so a missed order is impossible.',
+    body: 'When someone has to know within a second.',
     points: ['SignalR / Socket.io', 'Ack + dedupe semantics', 'Health & ops dashboards'],
     accent: '#2fd39b',
     width: '26%',
@@ -141,7 +141,7 @@ export const SYSTEMS = [
       { text: 'In production', kind: 'live' },
     ],
     title: 'Call audio into structured operational insight',
-    desc: 'A production pipeline that ingests call-centre audio, transcribes it, analyses it for topic and intent, categorises the result and stores it. Five discrete stages, so each scales and fails independently. Before committing to a speech model I built a separate harness to benchmark the options on real call audio, rather than picking one off a blog post.',
+    desc: 'Call-centre audio in, structured insight out — five stages, each scaling and failing on its own. Before committing to a speech model I built a harness and benchmarked the options on real call audio, rather than picking one off a blog post.',
     stack: 'Azure Cognitive Services · Functions · Whisper · .NET 8 · Blob Storage',
     visual: 'pipeline',
     caseSlug: 'speech-benchmark',
@@ -156,7 +156,7 @@ export const SYSTEMS = [
       { text: 'In production', kind: 'live' },
     ],
     title: 'Card payments across four gateways, one abstraction',
-    desc: 'Hosted card-payment pages for guests plus a finance and admin portal for reconciliation and reporting. Every gateway sits behind one internal payment interface, so onboarding a fifth provider is an implementation, not a rewrite. Background jobs retry and expire orphaned payments instead of leaving money in an unknown state.',
+    desc: 'Hosted card pages for guests, plus the finance portal that reconciles them. Every gateway sits behind one internal interface, so a fifth provider is an implementation, not a rewrite. Background jobs retry and expire orphans rather than leave money in an unknown state.',
     stack: '.NET Core · Hangfire · Azure AD · SQL Server · React',
     visual: 'payments',
     states: true,
@@ -174,7 +174,7 @@ export const SYSTEMS = [
       { text: 'In flight', kind: '' },
     ],
     title: 'Moving a hotel group off a legacy PMS vendor',
-    desc: 'A ground-up rebuild replacing SOAP calls and nightly file drops with a modern REST integration. The system it replaces had grown to roughly 49 projects and a scheduled job per concern. The new one is a clean-architecture platform where a feature is a vertical slice and an integration is a folder — designed to carry a hundred integrations without the sprawl.',
+    desc: 'SOAP calls and nightly file drops, replaced with an event-driven REST integration. The system it replaces had grown to roughly 49 projects and a scheduled job per concern. In the new one a feature is a vertical slice and an integration is a folder.',
     stack: '.NET 10 · Azure Functions · Service Bus · EF Core · MediatR',
     visual: 'migration',
     diagramLabel: 'Before → after',
@@ -182,33 +182,77 @@ export const SYSTEMS = [
     caption: "One slow third party can never sit inside another integration's request path.",
   },
 ];
-
-// Shown as a compact grid under the three diagrammed systems — breadth without
-// diluting the ones that carry the argument.
+// Four more systems, each carrying its own diagram. They used to be text-only
+// cards under the three "real" ones; a reader scanning the page could not tell
+// they were production systems too. Every entry here is now the same shape as
+// SYSTEMS above — a drawing first, then three facts, then the stack.
+//
+// `facts` replaced a paragraph on purpose. Nobody evaluating a contractor reads
+// four descriptive paragraphs in a row; they scan for scope, surface and scale.
 export const MORE_SYSTEMS = [
   {
+    id: 'middleware',
     tag: 'Full-stack',
     title: 'PMS ↔ CRM middleware and ops console',
-    desc: 'Middleware bridging property-management and CRM data across a hotel group — guest profiles, companies, revenue, invoicing — plus the internal console staff work in daily. The largest codebase I have worked in.',
+    line: 'Two systems of record that disagreed, kept in agreement both ways.',
+    facts: [
+      ['Records', 'Guests · companies · revenue · invoicing'],
+      ['Surface', 'The internal console staff work in daily'],
+      ['Scale', 'Largest codebase I have worked in'],
+    ],
     stack: '.NET · Next.js · Redux · Azure MSAL · SQL Server',
+    visual: 'middleware',
+    diagramLabel: 'Both directions · one contract each side',
+    diagramTag: { text: 'in production', tone: 'ok' },
+    caption: 'The console reads the middleware, never either system directly.',
   },
   {
+    id: 'extension',
     tag: 'Browser platform',
-    title: 'Staff extension over a vendor UI',
-    desc: 'A Manifest V3 extension front-desk staff run on top of a third-party PMS web app: guest document capture, ID scanning, e-signature, and live kiosk sync so a guest finishing at a kiosk updates the staff panel instantly.',
+    title: 'Staff extension over software we do not own',
+    line: 'Capability added to a vendor web app with no source access and no API.',
+    facts: [
+      ['Runs in', 'Manifest V3 content script, front-desk browser'],
+      ['Adds', 'Document capture · ID scanning · e-signature'],
+      ['Live', 'Kiosk finishes, the staff panel updates — no refresh'],
+    ],
     stack: 'Chrome MV3 · React · TypeScript · SignalR · WXT',
+    visual: 'extension',
+    diagramLabel: 'Injected panel · own state',
+    diagramTag: { text: 'no vendor API', tone: 'c2' },
+    caption: 'The panel owns its own state, so a vendor UI change cannot corrupt it.',
   },
   {
+    id: 'realtime',
     tag: 'Real-time',
     title: 'Order alerting, three moving parts',
-    desc: 'A WooCommerce webhook plugin feeds an Express and PostgreSQL backend, which pushes to a Next.js dashboard over Socket.io. Acknowledgement and dedupe built in — the failure that matters is a missed order, not a repeated one.',
+    line: 'The failure that matters here is a missed order, not a repeated one.',
+    facts: [
+      ['In', 'Store webhook → Express API → Postgres'],
+      ['Out', 'Socket push to a Next.js dashboard'],
+      ['Guard', 'Acknowledge and dedupe on an idempotency key'],
+    ],
     stack: 'Node / Express · PostgreSQL · Socket.io · Next.js',
+    visual: 'realtime',
+    diagramLabel: 'Durable first, then pushed',
+    diagramTag: { text: 'at-least-once', tone: 'c1' },
+    caption: 'Unacknowledged is pushed again. A duplicate is cheaper than a miss.',
   },
   {
+    id: 'reviews',
     tag: 'Automation',
-    title: 'Guest reviews into actual work',
-    desc: 'Pulls satisfaction responses from a third-party review platform, auto-generates tickets for low-scoring feedback and notifies the right people. Turns a report nobody reads into work that lands in someone’s queue.',
+    title: 'Guest reviews turned into assigned work',
+    line: 'A report nobody read, converted into a ticket with somebody’s name on it.',
+    facts: [
+      ['Pulls', 'Satisfaction responses on a schedule'],
+      ['Decides', 'One score threshold, no human triage step'],
+      ['Ends as', 'A routed ticket and a notified owner'],
+    ],
     stack: '.NET · EF Core · Mailgun · Clean Architecture',
+    visual: 'reviews',
+    diagramLabel: 'Score gate · two outcomes',
+    diagramTag: { text: 'scheduled', tone: '' },
+    caption: 'A passing score stops there. Only the low ones become work.',
   },
 ];
 
@@ -216,7 +260,7 @@ export const MORE_SYSTEMS = [
 // this line makes sure nobody rules themselves out for being the wrong shape.
 export const CATCH_ALL = {
   heading: 'Not on this list?',
-  body: "Everything above is what I've been hired for most, not the limit of it. If you need a web app, an internal tool, a customer portal, a dashboard, an API, an automation, or something that doesn't have a name yet — I build the whole thing, database to interface, and I own it end to end.",
+  body: "Everything above is what I've been hired for most, not the limit of it. If it has to work in production, I build the whole thing — database to interface — and own it end to end.",
   line: "Tell me the problem in plain language. If I'm not the right person for it, I'll say so and point you at who is.",
   examples: [
     'Web & mobile-ready apps',
