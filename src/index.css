@@ -18,8 +18,8 @@
   --sans:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,sans-serif;
   --body:"Geist Variable","Geist",system-ui,-apple-system,sans-serif;
 
-  --pad:clamp(1.2rem,4vw,3rem);
-  --max:84rem;
+  --pad:clamp(1.2rem,4vw,4rem);
+  --max:104rem;
 
   /* Radius scale. The old design used 2–3px on everything, card and chip
      alike, which is what made large panels read as unfinished rather than
@@ -518,7 +518,7 @@ footer a:hover  { color:var(--c1); }
 .bug h3  { font-family:var(--sans); font-size:1rem; font-weight:600; margin:0;
   color:var(--old); letter-spacing:-.012em; }
 
-.bug p  { margin:.7rem 0 0; font-size:.86rem; color:var(--tx2); line-height:1.68; }
+.bug p  { margin:.7rem 0 0; font-size:.86rem; color:var(--tx2); line-height:1.68; max-width:48rem; }
 
 
 /* limits */
