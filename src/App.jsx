@@ -170,8 +170,8 @@ export default function App() {
                   I build AI that <em>shows its work.</em>
                 </h1>
                 <p className="x-sub" data-r>
-                  Full-stack engineer on <b>.NET, Next.js and Azure</b>. Every answer my systems
-                  give points at its source, or it doesn&rsquo;t ship.
+                  Full-stack engineer on <b>.NET, Next.js and Azure</b>. AI, payments, real-time
+                  and automation, built so nothing fails quietly.
                 </p>
                 <div className="x-row" data-r>
                   <a className="btn" href="#/lab/extract">Try it on your own text</a>
