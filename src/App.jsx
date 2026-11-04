@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   PaymentFlow, MigrationDiagram, PipelineDiagram, DashboardLayout,
   MiddlewareDiagram, ExtensionDiagram, RealtimeDiagram, ReviewsDiagram,
 } from './diagrams.jsx';
 import {
   CONTACT, METRICS, STACK, SERVICES, SYSTEMS, MORE_SYSTEMS, CATCH_ALL, PHASES,
-  TX_STATES, AI_PROOF, SHOWCASE,
+  TX_STATES, SHOWCASE,
 } from './content.js';
 import AskBar from './components/AskBar.jsx';
 import EvidenceDemo from './components/EvidenceDemo.jsx';
@@ -13,11 +13,7 @@ import Lab from './Lab.jsx';
 import CaseStudy from './CaseStudy.jsx';
 import { Analytics } from '@vercel/analytics/react';
 
-/* three.js is the heaviest dependency on the page, so it loads after first paint. */
-const Scene3D = lazy(() => import('./components/Scene3D.jsx'));
-
 const NAV = [
-  { id: 'proof', label: 'Proof' },
   { id: 'build', label: 'Capabilities' },
   { id: 'systems', label: 'Systems' },
   { id: 'work', label: 'Process' },
@@ -62,17 +58,50 @@ const VISUALS = {
   reviews: ReviewsDiagram,
 };
 
-function DiagramPanel({ system }) {
-  const D = VISUALS[system.visual];
+/* One grid for everything shipped: the drawing and the title are always on
+   show, the explanation opens on request. The first three carry a paragraph,
+   the rest carry facts, so a tile takes whichever it has. */
+const TILES = [
+  ...SYSTEMS.map((s) => ({ ...s, tag: s.chips[0].text, status: s.chips[1].text, body: s.desc })),
+  ...MORE_SYSTEMS.map((m) => ({ ...m, status: 'In production', body: m.line })),
+  {
+    id: SHOWCASE.slug, tag: SHOWCASE.label, status: 'Public', title: SHOWCASE.title, visual: 'dashboard',
+    body: SHOWCASE.body, points: SHOWCASE.points, stack: SHOWCASE.stack, caseSlug: SHOWCASE.slug, caseLabel: 'Read the case study',
+  },
+];
+
+function Tile({ t }) {
+  const D = t.visual === 'dashboard' ? DashboardLayout : VISUALS[t.visual];
   return (
-    <div className="dgm">
-      <div className="dgm-h">
-        <span className="lbl">{system.diagramLabel}</span>
-        <span className={`lbl ${system.diagramTag.tone}`}>{system.diagramTag.text}</span>
+    <article className="x-tile" data-r>
+      <div className="x-tile-v dgm-b scroll">{D ? <D /> : null}</div>
+      <div className="x-tile-b">
+        <p className="x-tag">{t.tag} <span className={t.status === 'In flight' ? '' : 'ok'}>· {t.status}</span></p>
+        <h3>{t.title}</h3>
+        <details className="x-more">
+          <summary>How it works</summary>
+          <p>{t.body}</p>
+          {t.caption && <p>{t.caption}</p>}
+          {t.facts && (
+            <dl className="facts">
+              {t.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+          )}
+          {t.points && <ul className="x-ticks">{t.points.map((p) => <li key={p}>{p}</li>)}</ul>}
+          {t.states && (
+            <div className="x-states">
+              {TX_STATES.map((st) => (
+                <span key={st.name}><i aria-hidden="true" style={{ background: st.dot }} />{st.name}</span>
+              ))}
+            </div>
+          )}
+          <p className="stack">{t.stack}</p>
+          {t.caseSlug && (
+            <a className="cs-link" href={`#/case/${t.caseSlug}`}>{t.caseLabel || 'Read how the model got chosen'} &rarr;</a>
+          )}
+        </details>
       </div>
-      <div className="dgm-b scroll">{D ? <D /> : null}</div>
-      <div className="dgm-f">{system.caption}</div>
-    </div>
+    </article>
   );
 }
 
@@ -92,7 +121,6 @@ export default function App() {
   const caseSlug = (/^#\/case\/([\w-]+)$/.exec(hash) || [])[1];
   const labSlug = (/^#\/lab\/([\w-]+)$/.exec(hash) || [])[1];
   const subpage = Boolean(caseSlug || labSlug);
-  const [sys, setSys] = useState(0);
 
   useEffect(() => {
     if (subpage) { window.scrollTo(0, 0); return; }
@@ -101,9 +129,8 @@ export default function App() {
     document.getElementById(id)?.scrollIntoView();
   }, [hash, subpage]);
 
-  useReveal(hash + sys);
+  useReveal(hash);
 
-  const s = SYSTEMS[sys];
   const ai = SERVICES[0];
   const rest = SERVICES.slice(1);
 
@@ -137,26 +164,21 @@ export default function App() {
               <div className="x-hero-l">
                 <p className="x-status" data-r>
                   <i aria-hidden="true" />
-                  {CONTACT.availability} <span>/</span> {CONTACT.engagements.toLowerCase()} <span>/</span> {CONTACT.based}
+                  {CONTACT.availability} <span>/</span> {CONTACT.based}
                 </p>
                 <h1 className="x-h1" data-r>
                   I build AI that <em>shows its work.</em>
                 </h1>
                 <p className="x-sub" data-r>
-                  Full-stack engineer on <b>.NET, Next.js and Azure</b>. I put LLMs and automation
-                  into real systems, with the checks around them that make the output safe to
-                  believe. Ask the portfolio below. It is a live model, not a form.
+                  Full-stack engineer on <b>.NET, Next.js and Azure</b>. Every answer my systems
+                  give points at its source, or it doesn&rsquo;t ship.
                 </p>
-                <div data-r><AskBar /></div>
+                <div className="x-row" data-r>
+                  <a className="btn" href="#/lab/extract">Try it on your own text</a>
+                  <a className="btn ghost" href="#systems">See shipped systems</a>
+                </div>
               </div>
-
-              <div className="x-hero-r" data-r>
-                <Suspense fallback={null}><Scene3D /></Suspense>
-                <p className="x-cap">
-                  Five stages, one pipeline. When one fails, work queues in front of it and the
-                  rest keep moving. Move the pointer to tilt it, scroll to pull it apart.
-                </p>
-              </div>
+              <div className="x-hero-r" data-r><EvidenceDemo /></div>
             </div>
 
             <div className="wrap">
@@ -168,72 +190,54 @@ export default function App() {
                   </div>
                 ))}
               </dl>
-              <div className="x-stack" data-r>
-                {STACK.map((g) => (
-                  <div key={g.label}>
-                    <span className="x-stack-h">{g.label}</span>
-                    <p>{g.items.join(' · ')}</p>
-                  </div>
-                ))}
-              </div>
+              <details className="x-more x-stackd">
+                <summary>Full stack</summary>
+                <div className="x-stack">
+                  {STACK.map((g) => (
+                    <div key={g.label}>
+                      <span className="x-stack-h">{g.label}</span>
+                      <p>{g.items.join(' · ')}</p>
+                    </div>
+                  ))}
+                </div>
+              </details>
             </div>
           </section>
 
-          {/* ── proof ───────────────────────────────────────────── */}
-          <section id="proof" className="x-sec">
-            <div className="wrap">
-              <Head n="01" label="Applied AI">
-                Don&rsquo;t trust the model. <em>Check it.</em>
-              </Head>
-              <div className="x-proof">
-                <div data-r>
-                  <p className="x-lede">
-                    Reading an invoice with an LLM is a weekend project. Trusting the result enough
-                    to post it to a ledger is the actual work. Every field here has to carry a
-                    quote from the source, and the quote has to exist. If it doesn&rsquo;t, the
-                    field is thrown out.
-                  </p>
-                  <ul className="x-ticks">
-                    {AI_PROOF.points.map((p) => <li key={p}>{p}</li>)}
-                  </ul>
-                  <div className="x-row">
-                    <a className="btn" href="#/lab/extract">Try it on your own text</a>
-                    <a className="btn ghost" href="#/case/speech-benchmark">How I chose a speech model</a>
-                  </div>
-                </div>
-                <div data-r><EvidenceDemo /></div>
-              </div>
+          {/* ── ask ─────────────────────────────────────────────── */}
+          <section className="x-sec x-askband">
+            <div className="wrap" data-r>
+              <p className="x-eyebrow">Ask the portfolio</p>
+              <AskBar />
             </div>
           </section>
 
           {/* ── capabilities ────────────────────────────────────── */}
           <section id="build" className="x-sec">
             <div className="wrap">
-              <Head n="02" label="Capabilities">
+              <Head n="01" label="Capabilities">
                 Whole systems, <em>not one layer.</em>
               </Head>
               <div className="x-grid">
-                <article className="x-cell x-s4 x-ai" data-r>
-                  <p className="x-tag">{ai.tag}</p>
-                  <h3>{ai.title}</h3>
-                  <p>{ai.body}</p>
-                  <ul className="x-pts">{ai.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                </article>
-                {rest.map((t, i) => (
-                  <article key={t.title} className={`x-cell ${i === 4 ? 'x-s3' : 'x-s2'}`} data-r>
+                {[ai, ...rest].map((t, i) => (
+                  <article key={t.title} className={`x-cell ${i === 0 ? 'x-s4' : i === 5 ? 'x-s3' : 'x-s2'}`} data-r>
                     <p className="x-tag">{t.tag}</p>
                     <h3>{t.title}</h3>
                     <p>{t.body}</p>
-                    <ul className="x-pts">{t.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                    <details className="x-more">
+                      <summary>Includes</summary>
+                      <ul className="x-pts">{t.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                    </details>
                   </article>
                 ))}
                 <article className="x-cell x-s3 x-open" data-r>
                   <p className="x-tag">{CATCH_ALL.heading}</p>
                   <h3>Something without a name yet?</h3>
                   <p>{CATCH_ALL.line}</p>
-                  <ul className="x-pts">
-                    {CATCH_ALL.examples.map((e) => <li key={e}>{e}</li>)}
-                  </ul>
+                  <details className="x-more">
+                    <summary>Also built</summary>
+                    <ul className="x-pts">{CATCH_ALL.examples.map((e) => <li key={e}>{e}</li>)}</ul>
+                  </details>
                 </article>
               </div>
             </div>
@@ -242,79 +246,11 @@ export default function App() {
           {/* ── systems ─────────────────────────────────────────── */}
           <section id="systems" className="x-sec">
             <div className="wrap">
-              <Head n="03" label="Shipped"
-                lede="Client-owned code, so this shows architecture and scope only. No client names, no proprietary detail.">
+              <Head n="02" label="Shipped" lede="Client code stays private, so these show architecture only.">
                 Systems running <em>in production.</em>
               </Head>
-
-              <div className="x-tabs" role="tablist" data-r>
-                {SYSTEMS.map((t, i) => (
-                  <button key={t.id} type="button" role="tab" aria-selected={sys === i}
-                    className={sys === i ? 'on' : ''} onClick={() => setSys(i)}>
-                    <span>0{i + 1}</span>{t.chips[0].text}
-                  </button>
-                ))}
-              </div>
-
-              <article className="x-sys" key={s.id}>
-                <div className="x-sys-l">
-                  <div className="meta">
-                    {s.chips.map((c) => <span className={`chip ${c.kind}`} key={c.text}>{c.text}</span>)}
-                  </div>
-                  <h3>{s.title}</h3>
-                  <p className="desc">{s.desc}</p>
-                  <p className="stack">{s.stack}</p>
-                  {s.caseSlug && (
-                    <a className="cs-link" href={`#/case/${s.caseSlug}`}>Read how the model got chosen &rarr;</a>
-                  )}
-                  {s.states && (
-                    <div className="x-states">
-                      {TX_STATES.map((st) => (
-                        <span key={st.name}><i aria-hidden="true" style={{ background: st.dot }} />{st.name}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <DiagramPanel system={s} />
-              </article>
-
-              <p className="x-sub-h" data-r>Four more, same bar &middot; all in production</p>
-              <div className="more">
-                {MORE_SYSTEMS.map((m) => (
-                  <article className="more-card" key={m.id} data-r>
-                    <DiagramPanel system={m} />
-                    <div className="more-body">
-                      <span className="chip on">{m.tag}</span>
-                      <h3>{m.title}</h3>
-                      <p className="line">{m.line}</p>
-                      <dl className="facts">
-                        {m.facts.map(([k, v]) => (
-                          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-                        ))}
-                      </dl>
-                      <p className="stack">{m.stack}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-
-              <div className="x-own" data-r>
-                <div>
-                  <p className="x-eyebrow">{SHOWCASE.label}</p>
-                  <h3>{SHOWCASE.title}</h3>
-                  <p>{SHOWCASE.body}</p>
-                  <ul className="x-ticks">{SHOWCASE.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                  <div className="x-row">
-                    <a href={`#/case/${SHOWCASE.slug}`} className="btn">Read the case study</a>
-                  </div>
-                </div>
-                <div className="dgm">
-                  <div className="dgm-h">
-                    <span className="lbl">Layout · numbered in reading order</span>
-                    <span className="lbl c1">own work</span>
-                  </div>
-                  <div className="dgm-b scroll"><DashboardLayout /></div>
-                </div>
+              <div className="x-tiles">
+                {TILES.map((t) => <Tile key={t.id} t={t} />)}
               </div>
             </div>
           </section>
@@ -322,17 +258,17 @@ export default function App() {
           {/* ── process ─────────────────────────────────────────── */}
           <section id="work" className="x-sec">
             <div className="wrap">
-              <Head n="04" label="Process">
+              <Head n="03" label="Process">
                 Three phases, <em>in this order.</em>
               </Head>
               <ol className="x-steps">
                 {PHASES.map((p, i) => (
                   <li key={p.key} data-r>
                     <span className="x-n">0{i + 1}</span>
-                    <div>
-                      <h3>{p.title}</h3>
+                    <details className="x-more x-step">
+                      <summary><h3>{p.title}</h3></summary>
                       <p>{p.body}</p>
-                    </div>
+                    </details>
                   </li>
                 ))}
               </ol>
@@ -342,7 +278,7 @@ export default function App() {
           {/* ── contact ─────────────────────────────────────────── */}
           <section id="contact" className="x-sec x-contact">
             <div className="wrap">
-              <Head n="05" label="Next step">
+              <Head n="04" label="Next step">
                 Tell me what&rsquo;s breaking, <em>or what to build.</em>
               </Head>
               <div className="x-contact-in" data-r>

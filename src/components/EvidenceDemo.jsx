@@ -1,117 +1,129 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-/* A replay of the check the live demo performs, not a live run — the label on
-   the panel says so. Every value must arrive with a verbatim quote, and the
-   quote has to be findable in the document. One field is deliberately a guess,
-   so the rejection path is visible too. */
-
-const DOC = [
-  'NORTHWIND SUPPLIES (PTY) LTD',
-  'INVOICE  INV-2026-0417',
-  'Issued: 14 August 2026',
-  'Bill to: Harbourview Hotels',
-  'Total due                R 30,118.50',
-  'Payment reference: HV-INV-0417',
-  'PO reference: not supplied',
-];
+/* The hero. A paper invoice on one side, what the model pulled out of it on the
+   other, and a thread from every value back to the words it came from. One
+   field is a guess with nothing to point at, so it is rejected instead of shown
+   as fact. A replay of what the live demo checks, not a live run — the panel
+   says so. Every name and figure on the invoice is invented. */
 
 const FIELDS = [
-  { key: 'invoice_number', value: 'INV-2026-0417', quote: 'INV-2026-0417', line: 1, ok: true },
-  { key: 'issued_on', value: '2026-08-14', quote: '14 August 2026', line: 2, ok: true },
-  { key: 'total_due', value: 'R 30,118.50', quote: 'R 30,118.50', line: 4, ok: true },
-  { key: 'po_number', value: null, quote: null, line: -1, ok: true, absent: true },
-  { key: 'supplier_email', value: 'accounts@northwind.example', quote: 'accounts@northwind.example', line: -1, ok: false },
+  { key: 'invoice_number', value: 'INV-2026-0417', state: 'pass' },
+  { key: 'issued_on', value: '2026-08-14', state: 'pass' },
+  { key: 'bill_to', value: 'Harbourview Hotels', state: 'pass' },
+  { key: 'total_due', value: 'R 30,118.50', state: 'pass' },
+  { key: 'po_number', value: 'null', state: 'absent' },
+  { key: 'supplier_email', value: 'ar@northwind.example', state: 'fail' },
 ];
-
-const STEP_MS = 1050;
+const STATUS = { pass: 'source found', absent: 'absent, correctly', fail: 'no source · rejected' };
+const STEP_MS = 1100, HOLD_MS = 4500;
 
 export default function EvidenceDemo() {
   const host = useRef(null);
-  const [step, setStep] = useState(-1); // index of the field currently being checked
-  const [phase, setPhase] = useState('idle'); // idle | running | done
+  const doc = useRef(null);
+  const marks = useRef({});
+  const rows = useRef([]);
+  const [step, setStep] = useState(-1); // field being checked; FIELDS.length = all done
+  const [wires, setWires] = useState([]);
+  const [visible, setVisible] = useState(false);
   const reduce = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  function play() {
-    if (reduce.current) { setStep(FIELDS.length); setPhase('done'); return; }
-    setStep(0); setPhase('running');
-  }
+  // thread geometry: from the end of each quoted value to its output row
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (!host.current) return;
+      const box = host.current.getBoundingClientRect();
+      const docR = doc.current.getBoundingClientRect().right - box.left;
+      setWires(FIELDS.map((f, i) => {
+        const r = rows.current[i].getBoundingClientRect();
+        const x2 = r.left - box.left, y2 = r.top + r.height / 2 - box.top;
+        const m = marks.current[f.key];
+        if (!m) return { d: `M${x2} ${y2} H${x2 - (x2 - docR) * 0.55}`, x2, y2 }; // reaches for a source that is not there
+        const mr = m.getBoundingClientRect();
+        const x1 = mr.right - box.left + 3, y1 = mr.top + mr.height / 2 - box.top;
+        const dx = (x2 - docR) / 2;
+        return { d: `M${x1} ${y1} H${docR} C${docR + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`, x2, y2 };
+      }));
+    };
+    measure();
+    document.fonts?.ready.then(measure); // web fonts change where each quote ends
+    const ro = new ResizeObserver(measure);
+    ro.observe(host.current);
+    return () => ro.disconnect();
+  }, []);
 
-  // start once when scrolled into view
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { play(); io.disconnect(); }
-    }, { threshold: 0.45 });
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.3 });
     io.observe(host.current);
     return () => io.disconnect();
   }, []);
 
+  // step through the fields, hold on the result, start again
   useEffect(() => {
-    if (phase !== 'running') return;
-    if (step >= FIELDS.length) { setPhase('done'); return; }
-    const t = setTimeout(() => setStep((s) => s + 1), STEP_MS);
+    if (reduce.current) { setStep(FIELDS.length); return; }
+    if (!visible) return;
+    const done = step >= FIELDS.length;
+    const t = setTimeout(() => setStep(done ? -1 : step + 1), done ? HOLD_MS : step < 0 ? 600 : STEP_MS);
     return () => clearTimeout(t);
-  }, [step, phase]);
+  }, [step, visible]);
 
-  const active = step >= 0 && step < FIELDS.length ? FIELDS[step] : null;
-  const verified = FIELDS.filter((f, i) => i < step && f.ok && !f.absent).length;
-  const rejected = FIELDS.filter((f, i) => i < step && !f.ok).length;
+  const stateOf = (i) => (i < step ? FIELDS[i].state : i === step ? 'check' : 'wait');
+  const mark = (k, text) => (
+    <mark ref={(n) => { marks.current[k] = n; }} className={`ev-m ${stateOf(FIELDS.findIndex((f) => f.key === k))}`}>{text}</mark>
+  );
+  const verified = FIELDS.filter((f, i) => i < step && f.state !== 'fail').length;
+  const rejected = FIELDS.filter((f, i) => i < step && f.state === 'fail').length;
 
   return (
-    <div className="x-ev" ref={host}>
-      <div className="x-ev-bar">
-        <span><i className="x-dot" /> replay</span>
-        <span className="x-ev-tag">illustrative, not a live run</span>
-      </div>
+    <div className="ev" ref={host}>
+      <article className="ev-doc" ref={doc} aria-label="Sample invoice, invented">
+        <header>
+          <b>Northwind Supplies (Pty) Ltd</b>
+          <span>14 Dock Road, Cape Town</span>
+        </header>
+        <p className="ev-doc-t">Invoice {mark('invoice_number', 'INV-2026-0417')}</p>
+        <dl>
+          <div><dt>Issued</dt><dd>{mark('issued_on', '14 August 2026')}</dd></div>
+          <div><dt>Bill to</dt><dd>{mark('bill_to', 'Harbourview Hotels')}</dd></div>
+        </dl>
+        <table>
+          <tbody>
+            <tr><td>Linen service, August</td><td>R 21,450.00</td></tr>
+            <tr><td>Laundry, 312 kg</td><td>R 4,740.00</td></tr>
+            <tr><td>VAT 15%</td><td>R 3,928.50</td></tr>
+          </tbody>
+        </table>
+        <p className="ev-doc-total"><span>Total due</span>{mark('total_due', 'R 30,118.50')}</p>
+        <p className="ev-doc-foot">{mark('po_number', 'PO reference: not supplied')}</p>
+      </article>
 
-      <div className="x-ev-grid">
-        <div className="x-ev-pane">
-          <p className="x-ev-h">Source document</p>
-          <pre className="x-doc" aria-label="Sample invoice text">
-            {DOC.map((ln, i) => {
-              const f = FIELDS.findIndex((x) => x.line === i);
-              const isActive = active && active.line === i;
-              const passed = f >= 0 && f < step && FIELDS[f].ok;
-              return (
-                <span key={i} className={`x-ln${isActive ? ' hot' : ''}${passed ? ' pass' : ''}`}>
-                  {ln}{'\n'}
-                </span>
-              );
-            })}
-          </pre>
-        </div>
+      <svg className="ev-wires" aria-hidden="true">
+        {wires.map((w, i) => (
+          <g key={FIELDS[i].key} className={`ev-w ${FIELDS[i].state} ${stateOf(i)}`}>
+            <path d={w.d} pathLength="1" />
+            <circle cx={w.x2} cy={w.y2} r="3" />
+          </g>
+        ))}
+      </svg>
 
-        <div className="x-ev-pane">
-          <p className="x-ev-h">Model output → checked</p>
-          <ul className="x-fields">
-            {FIELDS.map((f, i) => {
-              const state = i < step ? (f.ok ? (f.absent ? 'absent' : 'pass') : 'fail')
-                : i === step ? 'check' : 'wait';
-              return (
-                <li key={f.key} className={`x-f ${state}`}>
-                  <span className="x-f-k">{f.key}</span>
-                  <span className="x-f-v">{f.value ?? 'null'}</span>
-                  <span className="x-f-s">
-                    {state === 'wait' && '·'}
-                    {state === 'check' && 'checking quote…'}
-                    {state === 'pass' && '✓ quote found'}
-                    {state === 'absent' && '✓ absent, correctly'}
-                    {state === 'fail' && '✕ quote not in document'}
-                  </span>
-                  {state === 'fail' && (
-                    <span className="x-f-why">Guessed, not read. Rejected instead of shown as fact.</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
-
-      <div className="x-ev-foot">
-        <span className="num"><b className="ok">{verified}</b> verified</span>
-        <span className="num"><b className="old">{rejected}</b> rejected</span>
-        <span className="x-ev-sp" />
-        <button type="button" onClick={play} disabled={phase === 'running'}>↻ Replay</button>
+      <div className="ev-out">
+        <p className="ev-out-h"><span>model output</span><span>checked against source</span></p>
+        <ul>
+          {FIELDS.map((f, i) => {
+            const s = stateOf(i);
+            return (
+              <li key={f.key} ref={(n) => { rows.current[i] = n; }} className={`ev-f ${s}`}>
+                <span className="ev-k">{f.key}</span>
+                <span className="ev-v">{f.value}</span>
+                <span className="ev-s">{s === 'check' ? 'checking…' : s === 'wait' ? '' : STATUS[s]}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="ev-out-f">
+          <span><b className="ok">{verified}</b> verified</span>
+          <span><b className="old">{rejected}</b> rejected</span>
+          <em>replay, not live</em>
+        </p>
       </div>
     </div>
   );
