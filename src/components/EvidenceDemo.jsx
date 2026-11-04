@@ -1,20 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { PaymentScene, LiveScene, ReviewScene } from './HeroScenes.jsx';
+import { SpeechScene, PaymentScene, LiveScene, SyncScene, LegacyScene, ReviewScene } from './HeroScenes.jsx';
 
-/* The hero: four kinds of work, one scene each, played in turn. The first is
+/* The hero: seven kinds of work, one scene each, played in turn. The first is
    an invoice, what a model pulled out of it, and a thread from every value back
    to the words it came from — one field is a guess with nothing to point at,
-   so it is rejected instead of shown as fact. The other three live in
+   so it is rejected instead of shown as fact. The rest live in
    HeroScenes.jsx. All of them are replays, not live runs, and every name and
    figure is invented. */
 
 const ROWS = [
   { key: 'invoice_number', value: 'INV-2026-0417', state: 'pass', status: 'source found' },
   { key: 'issued_on', value: '2026-08-14', state: 'pass', status: 'source found' },
-  { key: 'bill_to', value: 'Harbourview Hotels', state: 'pass', status: 'source found' },
+  { key: 'bill_to', value: 'Hotel Calmfornia', state: 'pass', status: 'source found' },
   { key: 'total_due', value: 'R 30,118.50', state: 'pass', status: 'source found' },
   { key: 'po_number', value: 'null', state: 'pass', status: 'absent, correctly' },
-  { key: 'supplier_email', value: 'ar@northwind.example', state: 'fail', status: 'no source · rejected' },
+  { key: 'supplier_email', value: 'ar@sheetshappen.example', state: 'fail', status: 'no source · rejected' },
 ];
 
 function InvoiceScene({ step }) {
@@ -56,11 +56,11 @@ function InvoiceScene({ step }) {
   return (
     <div className="ev" ref={host}>
       <article className="ev-doc" ref={doc} aria-label="Sample invoice, invented">
-        <header><b>Northwind Supplies (Pty) Ltd</b><span>14 Dock Road, Cape Town</span></header>
+        <header><b>Sheets Happen (Pty) Ltd</b><span>Linen &amp; laundry · 7 Fluffy Pillow Lane, Duvet Bay</span></header>
         <p className="ev-doc-t">Invoice {m('invoice_number', 'INV-2026-0417')}</p>
         <dl>
           <div><dt>Issued</dt><dd>{m('issued_on', '14 August 2026')}</dd></div>
-          <div><dt>Bill to</dt><dd>{m('bill_to', 'Harbourview Hotels')}</dd></div>
+          <div><dt>Bill to</dt><dd>{m('bill_to', 'Hotel Calmfornia')}</dd></div>
         </dl>
         <table>
           <tbody>
@@ -103,8 +103,11 @@ function InvoiceScene({ step }) {
 
 const SLIDES = [
   { id: 'ai', label: 'AI extraction', steps: ROWS.length, result: '5 verified · 1 rejected', Scene: InvoiceScene },
+  { id: 'speech', label: 'Speech to data', steps: 6, result: '1 call → 1 structured row', Scene: SpeechScene },
   { id: 'payments', label: 'Payments', steps: 6, result: '0 transactions left pending', Scene: PaymentScene },
   { id: 'realtime', label: 'Real-time', steps: 6, result: '0 orders missed · 1 duplicate dropped', Scene: LiveScene },
+  { id: 'sync', label: 'Two-way sync', steps: 6, result: '2 systems · 1 truth', Scene: SyncScene },
+  { id: 'legacy', label: 'Legacy rebuild', steps: 6, result: '49 projects → 1 · zero downtime', Scene: LegacyScene },
   { id: 'automation', label: 'Automation', steps: 6, result: '3 reviews in · 1 owned ticket out', Scene: ReviewScene },
 ];
 const STEP_MS = 1150, HOLD_MS = 3800;

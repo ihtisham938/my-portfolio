@@ -301,17 +301,17 @@ export const SAMPLE_DOCS = [
   {
     key: 'invoice',
     label: 'Supplier invoice',
-    body: `NORTHWIND SUPPLIES (PTY) LTD
-14 Loop Street, Cape Town, 8001
-VAT reg: 4120199887
+    body: `SHEETS HAPPEN (PTY) LTD
+7 Fluffy Pillow Lane, Duvet Bay, 0000
+VAT reg: 0000000000
 
 INVOICE  INV-2026-0417
 Issued: 14 August 2026
 Due: 13 September 2026
 
 Bill to:
-Harbourview Hotels
-PO Box 3391, Sea Point, 8005
+Hotel Calmfornia
+PO Box 000, Calmfornia Bay, 0000
 Attn: Accounts Payable
 
 Description                   Qty    Unit       Total
@@ -323,7 +323,7 @@ Subtotal                                        R 26,190.00
 VAT @ 15%                                       R 3,928.50
 Total due                                       R 30,118.50
 
-Banking: Standard Bank, acct 0271 4499, branch 025009
+Banking: Bank of Imaginary Money, acct 0000 0000, branch 000000
 Payment reference: HV-INV-0417`,
   },
   {
@@ -331,11 +331,11 @@ Payment reference: HV-INV-0417`,
     label: 'Booking confirmation',
     body: `BOOKING CONFIRMED — reference BKG-7Y2QW4
 
-Guest: Ms N. Dlamini
-Email: n.dlamini@example.com
-Phone: +27 82 555 0143
+Guest: Mr Keanu Leaves
+Email: keanu.leaves@example.com
+Phone: +27 00 000 0143
 
-Property: Table Bay Lodge — Room 214, Sea-facing King
+Property: Hotel Calmfornia — Room 214, Sea-facing King
 Check-in:  Fri 2 October 2026, from 14:00
 Check-out: Mon 5 October 2026, by 10:00
 Nights: 3     Adults: 2     Children: 0
@@ -357,8 +357,8 @@ GRN no:
 Received at: Kitchen store, Block C
 Date: 11/08/26          Time: 06:45
 
-Supplier: Cape Fresh Produce
-Driver: J. Meyer          Vehicle: CA 449-112
+Supplier: Lettuce Turnip The Beet
+Driver: Brad Pitstop          Vehicle: CA 000-000
 
 Items:
 - Tomatoes, 4 crates - accepted

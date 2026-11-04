@@ -277,6 +277,45 @@ html { scroll-behavior:smooth; scroll-padding-top:4.8rem; }
 .sc-av { fill:var(--c2); }
 .sc .sc-av-t { fill:#0b0b11; font-size:10px; font-weight:700; }
 
+/* speech to data: a waveform, a transcript, a pipeline */
+.sc-wave rect { fill:var(--c2); opacity:.55; transform-box:fill-box; transform-origin:center; transform:scaleY(.25); transition:transform .5s; }
+.sc-wave.on rect { opacity:.9; animation:sc-wave .9s ease-in-out infinite alternate; }
+@keyframes sc-wave { from { transform:scaleY(.2); } to { transform:scaleY(1); } }
+.sc-box { fill:#0e0e15; stroke:var(--ln2); }
+.sc .say { fill:var(--tx); font:400 12px var(--body); }
+.sc-line { opacity:0; transform:translateX(-8px); transition:opacity .45s, transform .45s; }
+.sc-line.in { opacity:1; transform:none; }
+.sc-tag { opacity:0; transform:translateY(6px); transition:opacity .4s, transform .4s; }
+.sc-tag.in { opacity:1; transform:none; }
+.sc-tag rect { fill:#9b8cff1a; stroke:#9b8cff66; }
+.sc-tag text { fill:#c9c1ff; font-size:10px; }
+
+/* two-way sync: two copies of one record */
+.sc-panel { fill:#0e0e15; stroke:var(--ln2); transition:stroke .4s; }
+.sc-rec.ok .sc-panel { stroke:#c8ff4a66; }
+.sc .name { fill:var(--tx); font:600 14px var(--sans); }
+.sc .val { fill:var(--tx2); font-size:11px; }
+.sc .val.flash { animation:sc-flash 1.1s ease forwards; }
+.sc .val.clash { fill:#ffc35a; }
+@keyframes sc-flash { 0%, 40% { fill:var(--c1); } 100% { fill:var(--tx); } }
+.sc-sync { opacity:0; transition:opacity .4s; }
+.sc-rec.ok .sc-sync { opacity:1; }
+
+/* legacy rebuild: a grid switched off, slices filled in */
+.sc-sq { fill:#e8734a; opacity:.75; transition:opacity .5s, fill .5s; }
+.sc-sq.off { fill:var(--ln2); opacity:.25; }
+.sc-ln.old { stroke:#e8734a; animation:sc-dash .6s linear infinite; }
+.sc-slice .frame { fill:none; stroke:var(--ln2); stroke-dasharray:4 3; }
+.sc-slice .fill { fill:#c8ff4a26; stroke:var(--c1); transform-box:fill-box; transform-origin:bottom; transform:scaleY(0); transition:transform .8s cubic-bezier(.4,0,.2,1); }
+.sc-slice.in .fill { transform:none; }
+.sc-slice.in text { fill:var(--c1); }
+.sc-big { opacity:0; transform:translateY(8px); transition:opacity .5s, transform .5s; }
+.sc-big.in { opacity:1; transform:none; }
+.sc .num { fill:var(--c1); font:700 30px var(--sans); letter-spacing:-.02em; }
+
+/* automation: who wrote each review */
+.sc-rev .who { fill:#24221d99; font:500 9px var(--mono); }
+
 @media (prefers-reduced-motion:reduce){
   .ev-stage, .ev-w path, .ev-m, .ev-f, .ev-nav i, .sc * { animation:none !important; transition:none !important; }
 }

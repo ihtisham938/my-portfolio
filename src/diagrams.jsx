@@ -33,13 +33,13 @@ export function PaymentFlow() {
         <text x="244" y="146" fill="#8a8aa3" textAnchor="middle">n gateways</text>
 
         <rect x="316" y="34" width="66" height="24" rx="2" fill="#151518" stroke="#262629" />
-        <text x="349" y="49" fill="#a3a3b8" textAnchor="middle">PayU</text>
+        <text x="349" y="49" fill="#a3a3b8" textAnchor="middle">Cardigan</text>
         <rect x="316" y="66" width="66" height="24" rx="2" fill="#151518" stroke="#262629" />
-        <text x="349" y="81" fill="#a3a3b8" textAnchor="middle">Ozow</text>
+        <text x="349" y="81" fill="#a3a3b8" textAnchor="middle">Swipely</text>
         <rect x="316" y="116" width="66" height="24" rx="2" fill="#202023" stroke="#4de1ff" />
-        <text x="349" y="131" fill="#4de1ff" textAnchor="middle">PayFlex</text>
+        <text x="349" y="131" fill="#4de1ff" textAnchor="middle">Coinflip</text>
         <rect x="316" y="148" width="66" height="24" rx="2" fill="#151518" stroke="#262629" />
-        <text x="349" y="163" fill="#a3a3b8" textAnchor="middle">Turnstay</text>
+        <text x="349" y="163" fill="#a3a3b8" textAnchor="middle">Tapdance</text>
 
         <rect x="206" y="204" width="76" height="32" rx="3" fill="#151518" stroke="#2fd39b" />
         <text x="244" y="218" fill="#2fd39b" textAnchor="middle">RECONCILE</text>
