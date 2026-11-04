@@ -41,8 +41,8 @@ export const METRICS = [
     sub: 'Retry and expiry close every open transaction',
   },
   {
-    label: 'Years live in production',
-    figure: '4',
+    label: 'Years building production systems',
+    figure: '5',
     tone: '',
     sub: 'Systems still running, still maintained by me',
   },

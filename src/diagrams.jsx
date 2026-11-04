@@ -406,8 +406,8 @@ export function MiddlewareDiagram() {
 export function ExtensionDiagram() {
   const cap = (x, label) => (
     <g key={label}>
-      <rect x={x} y="116" width="96" height="22" rx="2" fill="#0c0c13" stroke="#262629" />
-      <text x={x + 48} y="130" fill="#8a8aa3" textAnchor="middle">{label}</text>
+      <rect x={x} y="116" width="74" height="22" rx="2" fill="#0c0c13" stroke="#262629" />
+      <text x={x + 37} y="130" fill="#8a8aa3" textAnchor="middle">{label}</text>
     </g>
   );
 
@@ -433,17 +433,17 @@ export function ExtensionDiagram() {
         <text x="41" y="126" fill="#2fd39b" textAnchor="middle">KIOSK</text>
         <text x="41" y="137" fill="#8a8aa3" textAnchor="middle">guest side</text>
 
-        {[['DOC CAPTURE', 96], ['ID SCAN', 200], ['E-SIGNATURE', 304]].map(([l, x]) => cap(x, l))}
+        {[['DOC CAPTURE', 176], ['ID SCAN', 256], ['E-SIGNATURE', 336]].map(([l, x]) => cap(x, l))}
+        <text x="199" y="66" fill="#8a8aa3" fontSize="6.5" textAnchor="middle">realtime</text>
       </g>
 
-      <g fill="none" strokeLinecap="round">
-        <path d="M41 112 V98" stroke="#19191c" strokeWidth="1" />
-        <path d="M76 127 H180" stroke="#34344a" strokeWidth="1.2" strokeDasharray="3 3" />
-        <text x="128" y="121" fill="#8a8aa3" fontFamily={M} fontSize="6.5" textAnchor="middle">
-          realtime
-        </text>
-        <path className="flow" d="M76 127 H180" stroke="#2fd39b" strokeWidth="2" />
-        <path className="flow slow" d="M326 88 V116" stroke="#9b8cff" strokeWidth="2" />
+      {/* the kiosk pushes into the panel through the gap under the vendor app's text,
+          and the panel feeds its three capabilities over one bus — no line crosses a box */}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M76 120 H150 V72 H248" stroke="#34344a" strokeWidth="1.2" strokeDasharray="3 3" />
+        <path className="flow" d="M76 120 H150 V72 H248" stroke="#2fd39b" strokeWidth="2" />
+        <path className="flow slow" d="M326 88 V106 M213 106 H373 M213 106 V116 M293 106 V116 M373 106 V116"
+          stroke="#9b8cff" strokeWidth="2" />
       </g>
     </svg>
   );

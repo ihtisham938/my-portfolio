@@ -7,7 +7,7 @@
 const MODEL = 'gemini-2.5-flash';
 
 const BIO = `
-Ihtisham Ali — independent software engineer (3.5+ yrs), based in Islamabad, Pakistan, working remotely. Most of his production experience comes from systems built for a large South African hotel group.
+Ihtisham Ali — independent software engineer (5 yrs), based in Islamabad, Pakistan, working remotely. Most of his production experience comes from systems built for a large South African hotel group.
 
 Domain: hospitality technology — property management system (PMS) integrations, payments, guest-facing apps, and operational tooling.
 
